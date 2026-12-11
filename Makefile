@@ -40,6 +40,12 @@ Build/%/$(UEFI_TARGET)_GCC5/cix_flash_ota.bin: Build/%/$(UEFI_TARGET)_GCC5/Firmw
 	popd
 
 MEM_CFG_MEMFREQ ?= 2750
+
+# Slot power limit (W) the x8 PCIe root port advertises (0 = stock CIX
+# PcieInitDxe).  See scripts/sky1_x8_slot_power.py.
+PCIE_X8_SLOT_POWER_W ?= 75
+SLOT_POWER_DIR := edk2-platforms/Platform/CIX/Sky1/Drivers/PcieInitDxeSlotPower
+CIX_PCIE_DIR   := edk2-non-osi/Silicon/CIX/Sky1/Drivers/PcieInitDxe
 # MEM_CFG_MEMFREQ ?= 3000
 
 Build/%/$(UEFI_TARGET)_GCC5/cix_flash_all.bin: Build/%/$(UEFI_TARGET)_GCC5/Firmwares/bootloader3.img Build/%/$(UEFI_TARGET)_GCC5/Firmwares/dummy.bin
@@ -140,14 +146,20 @@ Build/%/$(UEFI_TARGET)_GCC5/FV/SKY1_BL33_UEFI.fd:
 	export CONF_PATH="$$WORKSPACE/Conf"
 	mkdir -p "$$CONF_PATH"
 	source edk2/edksetup.sh --reconfig
+	if [[ "$(PCIE_X8_SLOT_POWER_W)" != 0 ]]; then
+		$$PYTHON_COMMAND scripts/sky1_x8_slot_power.py generate \
+			--watts $(PCIE_X8_SLOT_POWER_W) --out $(SLOT_POWER_DIR)/PcieInitDxe.efi || exit 1
+		cp $(CIX_PCIE_DIR)/PcieInitDxe.depex $(SLOT_POWER_DIR)/ || exit 1
+	fi
 	build -a AARCH64 -t GCC5 -p "$(subst edk2-platforms/,,$(filter %/$*.dsc,$(DSC)))" \
 		-b $(UEFI_TARGET) -D BOARD_NAME=$(word 2, $(subst /,, $@)) -D BUILD_DATE=$(shell date -Is) \
 		-D SMP_ENABLE=1 -D ACPI_BOOT_ENABLE=1 -D FASTBOOT_LOAD= -D VARIABLE_TYPE=SPI -D STANDARD_MM=TRUE \
+		-D PCIE_X8_SLOT_POWER_W=$(PCIE_X8_SLOT_POWER_W) \
 		-D COMMIT_HASH=$(shell git rev-parse --short HEAD) \
 		-D EDK2_COMMIT_HASH=$(shell cd edk2 && git rev-parse --short HEAD) \
 		-D EDK2_NON_OSI_COMMIT_HASH=$(shell cd edk2-non-osi && git rev-parse --short HEAD) \
 		-D EDK2_PLATFORMS_COMMIT_HASH=$(shell cd edk2-platforms && git rev-parse --short HEAD) \
-		-D DEB_VERSION=2.5
+		-D DEB_VERSION=2.6
 
 tools/acpica/generate/unix/bin/iasl:
 	make -C tools/acpica -j$(shell nproc)

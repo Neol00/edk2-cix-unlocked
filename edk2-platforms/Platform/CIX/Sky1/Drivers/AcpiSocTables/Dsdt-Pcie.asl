@@ -29,10 +29,8 @@
         And(CTRL,0x1E,CTRL) \
       }\
       \
-      /* Grant all standard PCIe OS control capabilities: */ \
-      /* PME, AER, PCIeCapability, Hotplug, LTR, DPC */ \
-      /* Only mask SHPC (bit 1) — no SHPC controller in this system */ \
-      And(CTRL,0xFD,CTRL) \
+      /* Grant only the controls in PCIE_OSC_CONTROL_MASK (CommonDefines.h). */ \
+      And(CTRL,PCIE_OSC_CONTROL_MASK,CTRL) \
       If(LNotEqual(Arg1,One)) { /* Unknown revision */ \
         Or(CDW1,0x08,CDW1) \
       } \
@@ -82,6 +80,13 @@ Device (PCI0)
         0xFF,               // AddressMaximum - Maximum Bus Number
         0,                // AddressTranslation - Set to 0
         64)               // RangeLength - Number of Bus
+
+      // ECAM of this root complex, as a non-window (consumer) resource.  It
+      // satisfies the OS check that MCFG's ECAM is reserved in the namespace
+      // (the CIXH2020 PRCx nodes used to provide that, see Dsdt-CdnsPcie.asl);
+      // arm64 Linux drops non-window host-bridge resources, so nothing is
+      // claimed twice.
+      Memory32Fixed (ReadWrite, 0x2c000000, 0x4000000)
 
       // PCI memory space
       //  Memory32Fixed (ReadWrite, 0x60000000, 0x20000000, )
@@ -149,6 +154,29 @@ Device (PCI0)
 
   PCI_OSC_SUPPORT()
 
+  //
+  // PCI Firmware Spec _DSM, x8 slot only. Function 5 returns 0: the OS must
+  // keep the boot configuration. The firmware places the BARs of a large GPU
+  // where they really decode (BAR1 in the 16 GB 64-bit window, BAR3 in the
+  // 32-bit window); without this Linux re-assigns everything, fails to fit
+  // BAR1 + BAR3 in the 64-bit window and leaves both unassigned. Addresses
+  // above 0x1B_FFFFFFFF do not reach the x8 controller on this SoC (Tesla M40
+  // BAR3 at 0x1C_00000000 read host-side data, 2026-12-01).
+  //
+  Method (_DSM, 4, Serialized) {
+    If (LEqual (Arg0, ToUUID ("E5C937D0-3553-4d7a-9117-EA4D19C3434D"))) {
+      Switch (ToInteger (Arg2)) {
+        Case (0) {
+          Return (Buffer () { 0x21 })   // functions 0 and 5
+        }
+        Case (5) {
+          Return (0)                    // preserve boot configuration
+        }
+      }
+    }
+    Return (Buffer () { 0 })
+  }
+
 }
 
 Device (PCI1)
@@ -183,6 +211,13 @@ Device (PCI1)
         0xAF,              // AddressMaximum - Maximum Bus Number
         0,                // AddressTranslation - Set to 0
         32)               // RangeLength - Number of Bus
+
+      // ECAM of this root complex, as a non-window (consumer) resource.  It
+      // satisfies the OS check that MCFG's ECAM is reserved in the namespace
+      // (the CIXH2020 PRCx nodes used to provide that, see Dsdt-CdnsPcie.asl);
+      // arm64 Linux drops non-window host-bridge resources, so nothing is
+      // claimed twice.
+      Memory32Fixed (ReadWrite, 0x29000000, 0x3000000)
 
       // PCI memory space
       DWordMemory ( // 32-bit BAR Windows
@@ -284,6 +319,13 @@ Device (PCI2)
         0,                // AddressTranslation - Set to 0
         32)               // RangeLength - Number of Bus
 
+      // ECAM of this root complex, as a non-window (consumer) resource.  It
+      // satisfies the OS check that MCFG's ECAM is reserved in the namespace
+      // (the CIXH2020 PRCx nodes used to provide that, see Dsdt-CdnsPcie.asl);
+      // arm64 Linux drops non-window host-bridge resources, so nothing is
+      // claimed twice.
+      Memory32Fixed (ReadWrite, 0x26000000, 0x3000000)
+
       // PCI memory space
       //  Memory32Fixed (ReadWrite, 0x40000000, 0x10000000, )
       DWordMemory ( // 32-bit BAR Windows
@@ -384,6 +426,13 @@ Device (PCI3)
         0x4F,              // AddressMaximum - Maximum Bus Number
         0,                // AddressTranslation - Set to 0
         32)               // RangeLength - Number of Bus
+
+      // ECAM of this root complex, as a non-window (consumer) resource.  It
+      // satisfies the OS check that MCFG's ECAM is reserved in the namespace
+      // (the CIXH2020 PRCx nodes used to provide that, see Dsdt-CdnsPcie.asl);
+      // arm64 Linux drops non-window host-bridge resources, so nothing is
+      // claimed twice.
+      Memory32Fixed (ReadWrite, 0x23000000, 0x3000000)
 
       // PCI memory space
       //  Memory32Fixed (ReadWrite, 0x38000000, 0x08000000, )
@@ -487,6 +536,13 @@ Device (PCI4)
         0,                // AddressTranslation - Set to 0
         32)               // RangeLength - Number of Bus
 
+      // ECAM of this root complex, as a non-window (consumer) resource.  It
+      // satisfies the OS check that MCFG's ECAM is reserved in the namespace
+      // (the CIXH2020 PRCx nodes used to provide that, see Dsdt-CdnsPcie.asl);
+      // arm64 Linux drops non-window host-bridge resources, so nothing is
+      // claimed twice.
+      Memory32Fixed (ReadWrite, 0x20000000, 0x3000000)
+
       // PCI memory space
       DWordMemory ( // 32-bit BAR Windows
         ResourceProducer, PosDecode,
@@ -557,4 +613,4 @@ Device (PCI4)
 // RES0 (PNP0C02) was removed: its sole QWordMemory claim (0x20000000–0x2FFFFFFF)
 // is entirely covered by the Memory32Fixed entries in PRC0–PRC4 _CRS, so the
 // kernel rejected it with "could not be reserved".  The MCFG table already
-// advertises the ECAM range; no PNP0C02 reservation is needed.
+// advertises the ECAM range; no PNP0C02 reservation is needed.

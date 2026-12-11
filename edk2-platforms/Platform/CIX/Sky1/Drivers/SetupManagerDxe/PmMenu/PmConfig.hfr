@@ -35,7 +35,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 800,
+            default = 900,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[1],
@@ -55,7 +55,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 800,
+            default = 900,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[2],
@@ -75,7 +75,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 800,
+            default = 900,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[3],
@@ -95,7 +95,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 800,
+            default = 900,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[4],
@@ -115,7 +115,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 800,
+            default = 900,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[5],
@@ -135,7 +135,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 800,
+            default = 900,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[6],
@@ -155,7 +155,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 800,
+            default = 900,
         endnumeric;
 
         subtitle text = STRING_TOKEN(STR_EMPTY_STRING);
@@ -182,7 +182,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 800,
+            default = 900,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[14],
@@ -202,7 +202,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 800,
+            default = 900,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[15],
@@ -222,7 +222,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 800,
+            default = 900,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[16],
@@ -242,7 +242,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 800,
+            default = 900,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[17],
@@ -262,7 +262,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 800,
+            default = 900,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[18],
@@ -272,7 +272,7 @@
             minimum = 250,
             maximum = 3000,
             step    = 10,
-            default = 1000,
+            default = 1100,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppVolt[18],
@@ -282,12 +282,12 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 800,
+            default = 900,
         endnumeric;
 
         subtitle text = STRING_TOKEN(STR_EMPTY_STRING);
         // --------------------------------------------------
-        // Domain 2: CPU Little (7 visible entries, +1 hidden safe sustained at OPP[0])
+        // Domain 2: CPU Little / A520 (5 visible entries, +1 hidden safe sustained at OPP[0]; 6 in BL1)
         // NVRAM slot N maps to OPP[N+1]. OPP[0] is never patched.
         // --------------------------------------------------
         subtitle text = STRING_TOKEN(STR_PM_CPU_LITTLE_TITLE);
@@ -309,7 +309,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 790,
+            default = 880,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[27],
@@ -329,7 +329,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 790,
+            default = 910,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[28],
@@ -349,7 +349,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 800,
+            default = 940,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[29],
@@ -369,7 +369,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 810,
+            default = 970,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[30],
@@ -379,7 +379,7 @@
             minimum = 800,
             maximum = 4500,
             step    = 10,
-            default = 1600,
+            default = 1700,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppVolt[30],
@@ -389,47 +389,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 820,
-        endnumeric;
-
-        numeric varid   = PlatformSetupVar.PmOppFreq[31],
-            prompt  = STRING_TOKEN(STR_PM_E5_FREQ),
-            help    = STRING_TOKEN(STR_PM_FREQ_HELP),
-            flags   = NUMERIC_SIZE_2 | RESET_REQUIRED,
-            minimum = 800,
-            maximum = 4500,
-            step    = 10,
-            default = 1800,
-        endnumeric;
-
-        numeric varid   = PlatformSetupVar.PmOppVolt[31],
-            prompt  = STRING_TOKEN(STR_PM_E5_VOLT),
-            help    = STRING_TOKEN(STR_PM_VOLT_HELP),
-            flags   = NUMERIC_SIZE_2 | RESET_REQUIRED,
-            minimum = 0,
-            maximum = 1600,
-            step    = 10,
-            default = 850,
-        endnumeric;
-
-        numeric varid   = PlatformSetupVar.PmOppFreq[32],
-            prompt  = STRING_TOKEN(STR_PM_E6_FREQ),
-            help    = STRING_TOKEN(STR_PM_FREQ_HELP),
-            flags   = NUMERIC_SIZE_2 | RESET_REQUIRED,
-            minimum = 800,
-            maximum = 4500,
-            step    = 10,
-            default = 2200,
-        endnumeric;
-
-        numeric varid   = PlatformSetupVar.PmOppVolt[32],
-            prompt  = STRING_TOKEN(STR_PM_E6_VOLT),
-            help    = STRING_TOKEN(STR_PM_VOLT_HELP),
-            flags   = NUMERIC_SIZE_2 | RESET_REQUIRED,
-            minimum = 0,
-            maximum = 1600,
-            step    = 10,
-            default = 930,
+            default = 1000,
         endnumeric;
 
         subtitle text = STRING_TOKEN(STR_EMPTY_STRING);
@@ -456,7 +416,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 790,
+            default = 880,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[40],
@@ -476,7 +436,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 800,
+            default = 900,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[41],
@@ -496,7 +456,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 810,
+            default = 920,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[42],
@@ -516,7 +476,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 820,
+            default = 940,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[43],
@@ -536,7 +496,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 830,
+            default = 960,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[44],
@@ -556,7 +516,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 860,
+            default = 980,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[45],
@@ -576,7 +536,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 930,
+            default = 1000,
         endnumeric;
 
         subtitle text = STRING_TOKEN(STR_EMPTY_STRING);
@@ -603,7 +563,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 790,
+            default = 880,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[53],
@@ -623,7 +583,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 800,
+            default = 900,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[54],
@@ -643,7 +603,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 810,
+            default = 920,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[55],
@@ -663,7 +623,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 820,
+            default = 940,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[56],
@@ -683,7 +643,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 830,
+            default = 960,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[57],
@@ -703,7 +663,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 860,
+            default = 980,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[58],
@@ -723,7 +683,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 930,
+            default = 1000,
         endnumeric;
 
         subtitle text = STRING_TOKEN(STR_EMPTY_STRING);
@@ -750,7 +710,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 790,
+            default = 880,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[66],
@@ -770,7 +730,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 800,
+            default = 900,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[67],
@@ -790,7 +750,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 810,
+            default = 920,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[68],
@@ -810,7 +770,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 820,
+            default = 940,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[69],
@@ -830,7 +790,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 820,
+            default = 960,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[70],
@@ -850,7 +810,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 860,
+            default = 980,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[71],
@@ -870,7 +830,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 930,
+            default = 1000,
         endnumeric;
 
         subtitle text = STRING_TOKEN(STR_EMPTY_STRING);
@@ -897,7 +857,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 790,
+            default = 880,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[79],
@@ -917,7 +877,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 800,
+            default = 900,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[80],
@@ -937,7 +897,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 810,
+            default = 920,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[81],
@@ -957,7 +917,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 820,
+            default = 940,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[82],
@@ -977,7 +937,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 820,
+            default = 960,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[83],
@@ -997,7 +957,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 860,
+            default = 980,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[84],
@@ -1017,7 +977,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 930,
+            default = 1000,
         endnumeric;
 
         subtitle text = STRING_TOKEN(STR_EMPTY_STRING);
@@ -1034,7 +994,7 @@
             minimum = 400,
             maximum = 2250,
             step    = 10,
-            default = 400,
+            default = 1200,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppVolt[91],
@@ -1044,7 +1004,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 790,
+            default = 950,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[92],
@@ -1064,7 +1024,7 @@
             minimum = 0,
             maximum = 1600,
             step    = 10,
-            default = 790,
+            default = 1000,
         endnumeric;
 
         subtitle text = STRING_TOKEN(STR_EMPTY_STRING);
@@ -1194,10 +1154,10 @@
             prompt  = STRING_TOKEN(STR_PM_E0_FREQ),
             help    = STRING_TOKEN(STR_PM_FREQ_HELP),
             flags   = NUMERIC_SIZE_2 | RESET_REQUIRED,
-            minimum = 350,
+            minimum = 200,
             maximum = 3000,
             step    = 10,
-            default = 350,
+            default = 300,
         endnumeric;
 
         numeric varid   = PlatformSetupVar.PmOppFreq[144],
@@ -1217,7 +1177,7 @@
             minimum = 350,
             maximum = 3000,
             step    = 10,
-            default = 750,
+            default = 700,
         endnumeric;
 
         subtitle text = STRING_TOKEN(STR_EMPTY_STRING);
@@ -1326,7 +1286,7 @@
             minimum = 0,
             maximum = 500,
             step    = 10,
-            default = 0,
+            default = 100,
         endnumeric;
 
     endform;

@@ -18,9 +18,15 @@
  *
  *  Each A720 core has a private 512KB L2; A520 cores have no physical L2
  *  (placeholder chain node, size=0, maintains consistent hierarchy depth).
- *  Cache hierarchy is established via NextLevelOfCache chains only.
- *  Cluster and package processor nodes carry 0 private resources to avoid
- *  kernel double-counting caches.
+ *  Per-core caches (L1, L2) are private resources of each core node, chained
+ *  L1 -> L2 and ending there.  The shared 12MB L3 is the single private
+ *  resource of the package node.  Linux decides what a cache is shared with
+ *  from the processor node where it finds it, so an L3 reached only through
+ *  each core's own chain was reported as twelve private 1MB caches
+ *  (shared_cpu_list = the core itself), giving every core its own LLC
+ *  scheduling domain.  Attaching it to the package node makes all 12 cores
+ *  share one LLC.  The DSU PMU (arm_dsu_0, associated_cpus=0-11) confirms one
+ *  DSU and one L3 for all 12 cores.
  *
  *  Copyright 2024 Cix Technology Group Co., Ltd. All Rights Reserved.
  *
@@ -64,8 +70,8 @@
 //
 // Shared L3 cache parameters (Haydn DSU, 12MB)
 //
-#define L3_SIZE          SIZE_1MB
-#define L3_SETS          1024
+#define L3_SIZE          (12 * SIZE_1MB)
+#define L3_SETS          12288       // 12MB / (16 ways * 64B lines)
 #define L3_ASSC          16
 
 //
@@ -113,6 +119,7 @@ typedef struct {
 // Package: L3 cache, then clusters in cluster_id order (L=0, M=1, B=2)
 typedef struct {
   EFI_ACPI_6_3_PPTT_STRUCTURE_PROCESSOR  Package;
+  UINT32                                 PackageRes[1];  // L3
   EFI_ACPI_6_3_PPTT_STRUCTURE_CACHE      L3Cache;
   PPTT_CLUSTER_A520_4                    ClusterL;    // cluster_id=0, UIDs 8-11
   PPTT_CLUSTER_A720_4                    ClusterM;    // cluster_id=1, UIDs 4-7
@@ -182,12 +189,12 @@ typedef struct {
       },                                                                        \
       CACHE_LINE_SIZE,                                                          \
     },                                                                          \
-    /* L2 placeholder (size 0) → L3 */                                          \
+    /* L2 placeholder (size 0); end of the per-core chain */                    \
     {                                                                           \
       EFI_ACPI_6_3_PPTT_TYPE_CACHE,                                             \
       sizeof (EFI_ACPI_6_3_PPTT_STRUCTURE_CACHE), {},                           \
       { 0, 0, 0, 0, 1, 0, 0 },                                                 \
-      FIELD_OFFSET (PPTT_TABLE, Package.L3Cache),                               \
+      0,                                                                        \
       0, 0, 0,                                                                  \
       {                                                                         \
         0,                                                                      \
@@ -254,12 +261,12 @@ typedef struct {
       },                                                                        \
       CACHE_LINE_SIZE,                                                          \
     },                                                                          \
-    /* Per-core L2 (512KB) → L3 */                                              \
+    /* Per-core L2 (512KB); end of the per-core chain */                        \
     {                                                                           \
       EFI_ACPI_6_3_PPTT_TYPE_CACHE,                                             \
       sizeof (EFI_ACPI_6_3_PPTT_STRUCTURE_CACHE), {},                           \
       { 1, 1, 1, 1, 1, 1, 1 },                                                 \
-      FIELD_OFFSET (PPTT_TABLE, Package.L3Cache),                               \
+      0,                                                                        \
       A720_L2_SIZE, A720_L2_SETS, A720_L2_ASSC,                                \
       {                                                                         \
         EFI_ACPI_6_3_CACHE_ATTRIBUTES_ALLOCATION_READ_WRITE,                    \
@@ -285,12 +292,12 @@ PPTT_TABLE Pptt = {
     ),
   },
   //
-  // Package (SoC) — 0 private resources; L3 found via NextLevel chains
+  // Package (SoC) — one private resource: the shared L3
   //
   {
     {
       EFI_ACPI_6_3_PPTT_TYPE_PROCESSOR,
-      sizeof (EFI_ACPI_6_3_PPTT_STRUCTURE_PROCESSOR),
+      sizeof (EFI_ACPI_6_3_PPTT_STRUCTURE_PROCESSOR) + sizeof (UINT32),
       {},
       {
         EFI_ACPI_6_3_PPTT_PACKAGE_PHYSICAL,
@@ -301,9 +308,10 @@ PPTT_TABLE Pptt = {
       },
       0,    // Parent (root)
       0,    // AcpiProcessorId
-      0,    // NumberOfPrivateResources
+      1,    // NumberOfPrivateResources
     },
-    // L3 cache (12MB shared) — standalone structure, referenced via L2 NextLevel
+    { FIELD_OFFSET (PPTT_TABLE, Package.L3Cache) },
+    // L3 cache (12MB, shared by all 12 cores) — package private resource
     {
       EFI_ACPI_6_3_PPTT_TYPE_CACHE,
       sizeof (EFI_ACPI_6_3_PPTT_STRUCTURE_CACHE), {},

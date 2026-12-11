@@ -23,8 +23,64 @@
 #include <Library/ArmSmcLib.h>
 #include <Library/EcLib.h>
 #include <Library/GpioLib.h>
+#include <Library/UefiBootServicesTableLib.h>
+#include <Library/UefiRuntimeServicesTableLib.h>
 
 #include <IndustryStandard/ArmStdSmc.h>
+#include <PlatformSetupVar.h>
+
+//
+// Orion O6 Wake-on-LAN (setup option PlatformSetupVar.WakeOnLan).
+// GBE1/GBE2_PEWAKE_L are S5-domain GPIOs, like RTC_ALARM_L (GPIO11) that
+// RTC Wakeup arms; LOM_PWREN (GPIO10) and 5GPHY2_PWR_EN (GPIO22) power the
+// two RTL8126 ports.
+//
+#define O6_GPIO_LOM_PWREN       10
+#define O6_GPIO_5GPHY2_PWR_EN   22
+#define O6_GPIO_GBE1_PEWAKE_L   30
+#define O6_GPIO_GBE2_PEWAKE_L   33
+
+STATIC BOOLEAN              mWakeOnLan = FALSE;
+STATIC EFI_EVENT            mWakeOnLanExitBootEvent;
+STATIC PLATFORM_SETUP_DATA  mWakeOnLanSetupVar;
+
+/**
+  Cache the Wake-on-LAN setup option. Variable services are read here, at
+  boot time, never from ResetSystem() at OS runtime.
+**/
+STATIC
+VOID
+ReadWakeOnLanOption (
+  VOID
+  )
+{
+  EFI_STATUS  Status;
+  UINTN       VarSize;
+
+  VarSize = sizeof (mWakeOnLanSetupVar);
+  Status  = gRT->GetVariable (
+                   PLATFORM_SETUP_VAR,
+                   &gPlatformSetupVariableGuid,
+                   NULL,
+                   &VarSize,
+                   &mWakeOnLanSetupVar
+                   );
+  mWakeOnLan = !EFI_ERROR (Status) &&
+               (VarSize > OFFSET_OF (PLATFORM_SETUP_DATA, WakeOnLan)) &&
+               (mWakeOnLanSetupVar.OnBoardLanPower != 0) &&
+               (mWakeOnLanSetupVar.WakeOnLan != 0);
+}
+
+STATIC
+VOID
+EFIAPI
+WakeOnLanExitBootServices (
+  IN EFI_EVENT  Event,
+  IN VOID       *Context
+  )
+{
+  ReadWakeOnLanOption ();
+}
 
 /**
   Resets the entire platform.
@@ -89,12 +145,21 @@ LibResetSystem (
 
       DEBUG ((DEBUG_INFO, "%a: disable additional GPIOs for %a\n", __FUNCTION__, SystemProductName));
       if (!StrCmp (L"Radxa Orion O6", SystemProductName)) {
-        GpioConfig (10, OUTPUT,  INOUT_LOW, INTERRUPT_DISABLE, INTERRUPT_TYPE_DEFAULT);  //  output low of LOM_PWREN
+        if (mWakeOnLan) {
+          // Wake on LAN: keep both RTL8126 ports powered (LOM_PWREN and
+          // 5GPHY2_PWR_EN stay high) and arm their PCIe WAKE# lines as S5
+          // wake sources, the way RTC Wakeup arms RTC_ALARM_L.
+          DEBUG ((DEBUG_INFO, "%a: Wake on LAN armed\n", __FUNCTION__));
+          GpioConfig (O6_GPIO_GBE1_PEWAKE_L, INPUT, INOUT_VALUE_DEFAULT, INTERRUPT_ENABLE, LEVEL_LOW);
+          GpioConfig (O6_GPIO_GBE2_PEWAKE_L, INPUT, INOUT_VALUE_DEFAULT, INTERRUPT_ENABLE, LEVEL_LOW);
+        } else {
+          GpioConfig (O6_GPIO_LOM_PWREN,     OUTPUT, INOUT_LOW, INTERRUPT_DISABLE, INTERRUPT_TYPE_DEFAULT);  //  output low of LOM_PWREN
+          GpioConfig (O6_GPIO_5GPHY2_PWR_EN, OUTPUT, INOUT_LOW, INTERRUPT_DISABLE, INTERRUPT_TYPE_DEFAULT);  //  output low of 5GPHY2_PWR_EN
+        }
         GpioConfig (12, OUTPUT,  INOUT_LOW, INTERRUPT_DISABLE, INTERRUPT_TYPE_DEFAULT);  //  output low of M2_SSD_PWREN
         GpioConfig (13, OUTPUT,  INOUT_LOW, INTERRUPT_DISABLE, INTERRUPT_TYPE_DEFAULT);  //  output low of WLAN_PWREN
         GpioConfig (17, OUTPUT,  INOUT_LOW, INTERRUPT_DISABLE, INTERRUPT_TYPE_DEFAULT);  //  output low of VGFX_PWREN
         GpioConfig (21, OUTPUT,  INOUT_LOW, INTERRUPT_DISABLE, INTERRUPT_TYPE_DEFAULT);  //  output low of USB02F_DRIVE_VBUS
-        GpioConfig (22, OUTPUT,  INOUT_LOW, INTERRUPT_DISABLE, INTERRUPT_TYPE_DEFAULT);  //  output low of 5GPHY2_PWR_EN
         GpioConfig (40, OUTPUT,  INOUT_LOW, INTERRUPT_DISABLE, INTERRUPT_TYPE_DEFAULT);  //  output low of USB2_DRIVE_VBUS
         GpioConfig (41, OUTPUT,  INOUT_LOW, INTERRUPT_DISABLE, INTERRUPT_TYPE_DEFAULT);  //  output low of USB_DRIVE_VBUS4
         GpioConfig (42, OUTPUT,  INOUT_LOW, INTERRUPT_DISABLE, INTERRUPT_TYPE_DEFAULT);  //  output low of USB_DRIVE_VBUS5
@@ -144,5 +209,22 @@ LibInitializeResetSystem (
   IN EFI_SYSTEM_TABLE  *SystemTable
   )
 {
+  EFI_STATUS  Status;
+
+  // Boot-time value (shutdown from the UEFI menus); refreshed at
+  // ExitBootServices for the OS. Variable services may not be up yet here.
+  ReadWakeOnLanOption ();
+
+  Status = gBS->CreateEvent (
+                  EVT_SIGNAL_EXIT_BOOT_SERVICES,
+                  TPL_NOTIFY,
+                  WakeOnLanExitBootServices,
+                  NULL,
+                  &mWakeOnLanExitBootEvent
+                  );
+  if (EFI_ERROR (Status)) {
+    DEBUG ((DEBUG_ERROR, "%a: Wake on LAN event: %r\n", __FUNCTION__, Status));
+  }
+
   return EFI_SUCCESS;
 }

@@ -434,6 +434,7 @@ ConstructSetupVariable (
   PlatformSetupVar->Dpu4ClkGating         = FixedPcdGet8 (PcdDpu4ClkGating);
   PlatformSetupVar->VpuClkGating          = FixedPcdGet8 (PcdVpuClkGating);
   PlatformSetupVar->RtcWakeup             = FixedPcdGet8 (PcdRtcWakeup);
+  PlatformSetupVar->WakeOnLan             = 0;
   PlatformSetupVar->LightSensorCtrl       = FixedPcdGet8 (PcdLightSensorCtrl);
   PlatformSetupVar->SpcrEnable            = FixedPcdGetBool (PcdAcpiSpcrEnable);
   PlatformSetupVar->EcFanMode             = FixedPcdGetBool (PcdEcDefaultFanMode);
@@ -469,63 +470,63 @@ ConstructSetupVariable (
   // Stock PM OPP table defaults (from opp_config_custom.h / pmic_config.h)
   //
   // Domain 0: GPU Core (7 visible entries, +1 hidden safe sustained at OPP[0])
-  PlatformSetupVar->PmOppFreq[0] = 250;  PlatformSetupVar->PmOppVolt[0] = 800;
-  PlatformSetupVar->PmOppFreq[1] = 350;  PlatformSetupVar->PmOppVolt[1] = 800;
-  PlatformSetupVar->PmOppFreq[2] = 600;  PlatformSetupVar->PmOppVolt[2] = 800;
-  PlatformSetupVar->PmOppFreq[3] = 800;  PlatformSetupVar->PmOppVolt[3] = 800;
-  PlatformSetupVar->PmOppFreq[4] = 1000; PlatformSetupVar->PmOppVolt[4] = 800;
-  PlatformSetupVar->PmOppFreq[5] = 1100; PlatformSetupVar->PmOppVolt[5] = 800;
-  PlatformSetupVar->PmOppFreq[6] = 1100; PlatformSetupVar->PmOppVolt[6] = 800;
+  PlatformSetupVar->PmOppFreq[0] = 250;  PlatformSetupVar->PmOppVolt[0] = 900;
+  PlatformSetupVar->PmOppFreq[1] = 350;  PlatformSetupVar->PmOppVolt[1] = 900;
+  PlatformSetupVar->PmOppFreq[2] = 600;  PlatformSetupVar->PmOppVolt[2] = 900;
+  PlatformSetupVar->PmOppFreq[3] = 800;  PlatformSetupVar->PmOppVolt[3] = 900;
+  PlatformSetupVar->PmOppFreq[4] = 1000; PlatformSetupVar->PmOppVolt[4] = 900;
+  PlatformSetupVar->PmOppFreq[5] = 1100; PlatformSetupVar->PmOppVolt[5] = 900;
+  PlatformSetupVar->PmOppFreq[6] = 1100; PlatformSetupVar->PmOppVolt[6] = 900;
   // Domain 1: GPU Top (6 visible entries, +1 hidden safe sustained at OPP[0])
-  PlatformSetupVar->PmOppFreq[13] = 250;  PlatformSetupVar->PmOppVolt[13] = 800;
-  PlatformSetupVar->PmOppFreq[14] = 350;  PlatformSetupVar->PmOppVolt[14] = 800;
-  PlatformSetupVar->PmOppFreq[15] = 600;  PlatformSetupVar->PmOppVolt[15] = 800;
-  PlatformSetupVar->PmOppFreq[16] = 800;  PlatformSetupVar->PmOppVolt[16] = 800;
-  PlatformSetupVar->PmOppFreq[17] = 1000; PlatformSetupVar->PmOppVolt[17] = 800;
-  PlatformSetupVar->PmOppFreq[18] = 1000; PlatformSetupVar->PmOppVolt[18] = 800;
-  // Domain 2: CPU Little (7 entries)
-  PlatformSetupVar->PmOppFreq[26] = 800;  PlatformSetupVar->PmOppVolt[26] = 790;
-  PlatformSetupVar->PmOppFreq[27] = 1000; PlatformSetupVar->PmOppVolt[27] = 790;
-  PlatformSetupVar->PmOppFreq[28] = 1200; PlatformSetupVar->PmOppVolt[28] = 800;
-  PlatformSetupVar->PmOppFreq[29] = 1400; PlatformSetupVar->PmOppVolt[29] = 810;
-  PlatformSetupVar->PmOppFreq[30] = 1600; PlatformSetupVar->PmOppVolt[30] = 820;
-  PlatformSetupVar->PmOppFreq[31] = 1800; PlatformSetupVar->PmOppVolt[31] = 850;
-  PlatformSetupVar->PmOppFreq[32] = 2200; PlatformSetupVar->PmOppVolt[32] = 930;
+  PlatformSetupVar->PmOppFreq[13] = 250;  PlatformSetupVar->PmOppVolt[13] = 900;
+  PlatformSetupVar->PmOppFreq[14] = 350;  PlatformSetupVar->PmOppVolt[14] = 900;
+  PlatformSetupVar->PmOppFreq[15] = 600;  PlatformSetupVar->PmOppVolt[15] = 900;
+  PlatformSetupVar->PmOppFreq[16] = 800;  PlatformSetupVar->PmOppVolt[16] = 900;
+  PlatformSetupVar->PmOppFreq[17] = 1000; PlatformSetupVar->PmOppVolt[17] = 900;
+  PlatformSetupVar->PmOppFreq[18] = 1100; PlatformSetupVar->PmOppVolt[18] = 900;
+  // Domain 2: CPU Little / A520 (5 visible entries; 6 in BL1 incl. hidden OPP[0])
+  PlatformSetupVar->PmOppFreq[26] = 800;  PlatformSetupVar->PmOppVolt[26] = 880;
+  PlatformSetupVar->PmOppFreq[27] = 1000; PlatformSetupVar->PmOppVolt[27] = 910;
+  PlatformSetupVar->PmOppFreq[28] = 1200; PlatformSetupVar->PmOppVolt[28] = 940;
+  PlatformSetupVar->PmOppFreq[29] = 1400; PlatformSetupVar->PmOppVolt[29] = 970;
+  PlatformSetupVar->PmOppFreq[30] = 1700; PlatformSetupVar->PmOppVolt[30] = 1000;
+  PlatformSetupVar->PmOppFreq[31] = 0;    PlatformSetupVar->PmOppVolt[31] = 0;     // no OPP[6]: A520 has 6 entries
+  PlatformSetupVar->PmOppFreq[32] = 0;    PlatformSetupVar->PmOppVolt[32] = 0;     // no OPP[7]
   // Domain 3: CPU Big G0 (7 entries)
-  PlatformSetupVar->PmOppFreq[39] = 800;  PlatformSetupVar->PmOppVolt[39] = 790;
-  PlatformSetupVar->PmOppFreq[40] = 1200; PlatformSetupVar->PmOppVolt[40] = 800;
-  PlatformSetupVar->PmOppFreq[41] = 1500; PlatformSetupVar->PmOppVolt[41] = 810;
-  PlatformSetupVar->PmOppFreq[42] = 1800; PlatformSetupVar->PmOppVolt[42] = 820;
-  PlatformSetupVar->PmOppFreq[43] = 2200; PlatformSetupVar->PmOppVolt[43] = 830;
-  PlatformSetupVar->PmOppFreq[44] = 2400; PlatformSetupVar->PmOppVolt[44] = 860;
-  PlatformSetupVar->PmOppFreq[45] = 2600; PlatformSetupVar->PmOppVolt[45] = 930;
+  PlatformSetupVar->PmOppFreq[39] = 800;  PlatformSetupVar->PmOppVolt[39] = 880;
+  PlatformSetupVar->PmOppFreq[40] = 1200; PlatformSetupVar->PmOppVolt[40] = 900;
+  PlatformSetupVar->PmOppFreq[41] = 1500; PlatformSetupVar->PmOppVolt[41] = 920;
+  PlatformSetupVar->PmOppFreq[42] = 1800; PlatformSetupVar->PmOppVolt[42] = 940;
+  PlatformSetupVar->PmOppFreq[43] = 2200; PlatformSetupVar->PmOppVolt[43] = 960;
+  PlatformSetupVar->PmOppFreq[44] = 2400; PlatformSetupVar->PmOppVolt[44] = 980;
+  PlatformSetupVar->PmOppFreq[45] = 2600; PlatformSetupVar->PmOppVolt[45] = 1000;
   // Domain 4: CPU Big G1 (7 entries)
-  PlatformSetupVar->PmOppFreq[52] = 800;  PlatformSetupVar->PmOppVolt[52] = 790;
-  PlatformSetupVar->PmOppFreq[53] = 1200; PlatformSetupVar->PmOppVolt[53] = 800;
-  PlatformSetupVar->PmOppFreq[54] = 1500; PlatformSetupVar->PmOppVolt[54] = 810;
-  PlatformSetupVar->PmOppFreq[55] = 1800; PlatformSetupVar->PmOppVolt[55] = 820;
-  PlatformSetupVar->PmOppFreq[56] = 2200; PlatformSetupVar->PmOppVolt[56] = 830;
-  PlatformSetupVar->PmOppFreq[57] = 2400; PlatformSetupVar->PmOppVolt[57] = 860;
-  PlatformSetupVar->PmOppFreq[58] = 2600; PlatformSetupVar->PmOppVolt[58] = 930;
+  PlatformSetupVar->PmOppFreq[52] = 800;  PlatformSetupVar->PmOppVolt[52] = 880;
+  PlatformSetupVar->PmOppFreq[53] = 1200; PlatformSetupVar->PmOppVolt[53] = 900;
+  PlatformSetupVar->PmOppFreq[54] = 1500; PlatformSetupVar->PmOppVolt[54] = 920;
+  PlatformSetupVar->PmOppFreq[55] = 1800; PlatformSetupVar->PmOppVolt[55] = 940;
+  PlatformSetupVar->PmOppFreq[56] = 2200; PlatformSetupVar->PmOppVolt[56] = 960;
+  PlatformSetupVar->PmOppFreq[57] = 2400; PlatformSetupVar->PmOppVolt[57] = 980;
+  PlatformSetupVar->PmOppFreq[58] = 2600; PlatformSetupVar->PmOppVolt[58] = 1000;
   // Domain 5: CPU Mid G0 (7 entries)
-  PlatformSetupVar->PmOppFreq[65] = 800;  PlatformSetupVar->PmOppVolt[65] = 790;
-  PlatformSetupVar->PmOppFreq[66] = 1200; PlatformSetupVar->PmOppVolt[66] = 800;
-  PlatformSetupVar->PmOppFreq[67] = 1500; PlatformSetupVar->PmOppVolt[67] = 810;
-  PlatformSetupVar->PmOppFreq[68] = 1800; PlatformSetupVar->PmOppVolt[68] = 820;
-  PlatformSetupVar->PmOppFreq[69] = 2000; PlatformSetupVar->PmOppVolt[69] = 820;
-  PlatformSetupVar->PmOppFreq[70] = 2200; PlatformSetupVar->PmOppVolt[70] = 860;
-  PlatformSetupVar->PmOppFreq[71] = 2400; PlatformSetupVar->PmOppVolt[71] = 930;
+  PlatformSetupVar->PmOppFreq[65] = 800;  PlatformSetupVar->PmOppVolt[65] = 880;
+  PlatformSetupVar->PmOppFreq[66] = 1200; PlatformSetupVar->PmOppVolt[66] = 900;
+  PlatformSetupVar->PmOppFreq[67] = 1500; PlatformSetupVar->PmOppVolt[67] = 920;
+  PlatformSetupVar->PmOppFreq[68] = 1800; PlatformSetupVar->PmOppVolt[68] = 940;
+  PlatformSetupVar->PmOppFreq[69] = 2000; PlatformSetupVar->PmOppVolt[69] = 960;
+  PlatformSetupVar->PmOppFreq[70] = 2200; PlatformSetupVar->PmOppVolt[70] = 980;
+  PlatformSetupVar->PmOppFreq[71] = 2400; PlatformSetupVar->PmOppVolt[71] = 1000;
   // Domain 6: CPU Mid G1 (7 entries)
-  PlatformSetupVar->PmOppFreq[78] = 800;  PlatformSetupVar->PmOppVolt[78] = 790;
-  PlatformSetupVar->PmOppFreq[79] = 1200; PlatformSetupVar->PmOppVolt[79] = 800;
-  PlatformSetupVar->PmOppFreq[80] = 1500; PlatformSetupVar->PmOppVolt[80] = 810;
-  PlatformSetupVar->PmOppFreq[81] = 1800; PlatformSetupVar->PmOppVolt[81] = 820;
-  PlatformSetupVar->PmOppFreq[82] = 2000; PlatformSetupVar->PmOppVolt[82] = 820;
-  PlatformSetupVar->PmOppFreq[83] = 2200; PlatformSetupVar->PmOppVolt[83] = 860;
-  PlatformSetupVar->PmOppFreq[84] = 2400; PlatformSetupVar->PmOppVolt[84] = 930;
+  PlatformSetupVar->PmOppFreq[78] = 800;  PlatformSetupVar->PmOppVolt[78] = 880;
+  PlatformSetupVar->PmOppFreq[79] = 1200; PlatformSetupVar->PmOppVolt[79] = 900;
+  PlatformSetupVar->PmOppFreq[80] = 1500; PlatformSetupVar->PmOppVolt[80] = 920;
+  PlatformSetupVar->PmOppFreq[81] = 1800; PlatformSetupVar->PmOppVolt[81] = 940;
+  PlatformSetupVar->PmOppFreq[82] = 2000; PlatformSetupVar->PmOppVolt[82] = 960;
+  PlatformSetupVar->PmOppFreq[83] = 2200; PlatformSetupVar->PmOppVolt[83] = 980;
+  PlatformSetupVar->PmOppFreq[84] = 2400; PlatformSetupVar->PmOppVolt[84] = 1000;
   // Domain 7: DSU (2 entries)
-  PlatformSetupVar->PmOppFreq[91] = 400;  PlatformSetupVar->PmOppVolt[91] = 790;
-  PlatformSetupVar->PmOppFreq[92] = 1300; PlatformSetupVar->PmOppVolt[92] = 790;
+  PlatformSetupVar->PmOppFreq[91] = 1200;  PlatformSetupVar->PmOppVolt[91] = 950;
+  PlatformSetupVar->PmOppFreq[92] = 1300; PlatformSetupVar->PmOppVolt[92] = 1000;
   // Domain 8: NPU (4 visible entries, +1 hidden safe sustained at OPP[0], no voltage)
   PlatformSetupVar->PmOppFreq[104] = 400;
   PlatformSetupVar->PmOppFreq[105] = 600;
@@ -541,9 +542,9 @@ ConstructSetupVariable (
   // Domain 10: CI700 (1 entry, no voltage)
   PlatformSetupVar->PmOppFreq[130] = 1500;
   // Domain 11: MMHUB (3 visible entries, +1 hidden safe sustained at OPP[0], no voltage)
-  PlatformSetupVar->PmOppFreq[143] = 350;
+  PlatformSetupVar->PmOppFreq[143] = 300;
   PlatformSetupVar->PmOppFreq[144] = 600;
-  PlatformSetupVar->PmOppFreq[145] = 750;
+  PlatformSetupVar->PmOppFreq[145] = 700;
   // TDP defaults (mW) — matches pmic_config.h stock EDP power caps
   PlatformSetupVar->PmTdp[0] = 18500;  // DPM_EDP_CPU_LIT
   PlatformSetupVar->PmTdp[1] = 19500;  // DPM_EDP_CPU_GM0
@@ -555,7 +556,7 @@ ConstructSetupVariable (
   PlatformSetupVar->PmTdp[7] = 35000;  // DPM_EDP_SOC
 
   PlatformSetupVar->PmSocVoltagePolarity = 0;
-  PlatformSetupVar->PmSocVoltageOffset = 0;
+  PlatformSetupVar->PmSocVoltageOffset = 100;
 }
 
 EFI_STATUS
@@ -614,63 +615,63 @@ PlatformSetupVariableInit (
     //
     if (PlatformSetupVar.PmTdp[0] == 0 && PlatformSetupVar.PmOppFreq[0] == 0) {
       // Domain 0: GPU Core
-      PlatformSetupVar.PmOppFreq[0] = 250;  PlatformSetupVar.PmOppVolt[0] = 800;
-      PlatformSetupVar.PmOppFreq[1] = 350;  PlatformSetupVar.PmOppVolt[1] = 800;
-      PlatformSetupVar.PmOppFreq[2] = 600;  PlatformSetupVar.PmOppVolt[2] = 800;
-      PlatformSetupVar.PmOppFreq[3] = 800;  PlatformSetupVar.PmOppVolt[3] = 800;
-      PlatformSetupVar.PmOppFreq[4] = 1000; PlatformSetupVar.PmOppVolt[4] = 800;
-      PlatformSetupVar.PmOppFreq[5] = 1100; PlatformSetupVar.PmOppVolt[5] = 800;
-      PlatformSetupVar.PmOppFreq[6] = 1100; PlatformSetupVar.PmOppVolt[6] = 800;
+      PlatformSetupVar.PmOppFreq[0] = 250;  PlatformSetupVar.PmOppVolt[0] = 900;
+      PlatformSetupVar.PmOppFreq[1] = 350;  PlatformSetupVar.PmOppVolt[1] = 900;
+      PlatformSetupVar.PmOppFreq[2] = 600;  PlatformSetupVar.PmOppVolt[2] = 900;
+      PlatformSetupVar.PmOppFreq[3] = 800;  PlatformSetupVar.PmOppVolt[3] = 900;
+      PlatformSetupVar.PmOppFreq[4] = 1000; PlatformSetupVar.PmOppVolt[4] = 900;
+      PlatformSetupVar.PmOppFreq[5] = 1100; PlatformSetupVar.PmOppVolt[5] = 900;
+      PlatformSetupVar.PmOppFreq[6] = 1100; PlatformSetupVar.PmOppVolt[6] = 900;
       // Domain 1: GPU Top
-      PlatformSetupVar.PmOppFreq[13] = 250;  PlatformSetupVar.PmOppVolt[13] = 800;
-      PlatformSetupVar.PmOppFreq[14] = 350;  PlatformSetupVar.PmOppVolt[14] = 800;
-      PlatformSetupVar.PmOppFreq[15] = 600;  PlatformSetupVar.PmOppVolt[15] = 800;
-      PlatformSetupVar.PmOppFreq[16] = 800;  PlatformSetupVar.PmOppVolt[16] = 800;
-      PlatformSetupVar.PmOppFreq[17] = 1000; PlatformSetupVar.PmOppVolt[17] = 800;
-      PlatformSetupVar.PmOppFreq[18] = 1000; PlatformSetupVar.PmOppVolt[18] = 800;
-      // Domain 2: CPU Little
-      PlatformSetupVar.PmOppFreq[26] = 800;  PlatformSetupVar.PmOppVolt[26] = 790;
-      PlatformSetupVar.PmOppFreq[27] = 1000; PlatformSetupVar.PmOppVolt[27] = 790;
-      PlatformSetupVar.PmOppFreq[28] = 1200; PlatformSetupVar.PmOppVolt[28] = 800;
-      PlatformSetupVar.PmOppFreq[29] = 1400; PlatformSetupVar.PmOppVolt[29] = 810;
-      PlatformSetupVar.PmOppFreq[30] = 1600; PlatformSetupVar.PmOppVolt[30] = 820;
-      PlatformSetupVar.PmOppFreq[31] = 1800; PlatformSetupVar.PmOppVolt[31] = 850;
-      PlatformSetupVar.PmOppFreq[32] = 2200; PlatformSetupVar.PmOppVolt[32] = 930;
+      PlatformSetupVar.PmOppFreq[13] = 250;  PlatformSetupVar.PmOppVolt[13] = 900;
+      PlatformSetupVar.PmOppFreq[14] = 350;  PlatformSetupVar.PmOppVolt[14] = 900;
+      PlatformSetupVar.PmOppFreq[15] = 600;  PlatformSetupVar.PmOppVolt[15] = 900;
+      PlatformSetupVar.PmOppFreq[16] = 800;  PlatformSetupVar.PmOppVolt[16] = 900;
+      PlatformSetupVar.PmOppFreq[17] = 1000; PlatformSetupVar.PmOppVolt[17] = 900;
+      PlatformSetupVar.PmOppFreq[18] = 1100; PlatformSetupVar.PmOppVolt[18] = 900;
+      // Domain 2: CPU Little / A520 (5 visible entries; 6 in BL1 incl. hidden OPP[0])
+      PlatformSetupVar.PmOppFreq[26] = 800;  PlatformSetupVar.PmOppVolt[26] = 880;
+      PlatformSetupVar.PmOppFreq[27] = 1000; PlatformSetupVar.PmOppVolt[27] = 910;
+      PlatformSetupVar.PmOppFreq[28] = 1200; PlatformSetupVar.PmOppVolt[28] = 940;
+      PlatformSetupVar.PmOppFreq[29] = 1400; PlatformSetupVar.PmOppVolt[29] = 970;
+      PlatformSetupVar.PmOppFreq[30] = 1700; PlatformSetupVar.PmOppVolt[30] = 1000;
+      PlatformSetupVar.PmOppFreq[31] = 0;    PlatformSetupVar.PmOppVolt[31] = 0;     // no OPP[6]: A520 has 6 entries
+      PlatformSetupVar.PmOppFreq[32] = 0;    PlatformSetupVar.PmOppVolt[32] = 0;     // no OPP[7]
       // Domain 3: CPU Big G0
-      PlatformSetupVar.PmOppFreq[39] = 800;  PlatformSetupVar.PmOppVolt[39] = 790;
-      PlatformSetupVar.PmOppFreq[40] = 1200; PlatformSetupVar.PmOppVolt[40] = 800;
-      PlatformSetupVar.PmOppFreq[41] = 1500; PlatformSetupVar.PmOppVolt[41] = 810;
-      PlatformSetupVar.PmOppFreq[42] = 1800; PlatformSetupVar.PmOppVolt[42] = 820;
-      PlatformSetupVar.PmOppFreq[43] = 2200; PlatformSetupVar.PmOppVolt[43] = 830;
-      PlatformSetupVar.PmOppFreq[44] = 2400; PlatformSetupVar.PmOppVolt[44] = 860;
-      PlatformSetupVar.PmOppFreq[45] = 2600; PlatformSetupVar.PmOppVolt[45] = 930;
+      PlatformSetupVar.PmOppFreq[39] = 800;  PlatformSetupVar.PmOppVolt[39] = 880;
+      PlatformSetupVar.PmOppFreq[40] = 1200; PlatformSetupVar.PmOppVolt[40] = 900;
+      PlatformSetupVar.PmOppFreq[41] = 1500; PlatformSetupVar.PmOppVolt[41] = 920;
+      PlatformSetupVar.PmOppFreq[42] = 1800; PlatformSetupVar.PmOppVolt[42] = 940;
+      PlatformSetupVar.PmOppFreq[43] = 2200; PlatformSetupVar.PmOppVolt[43] = 960;
+      PlatformSetupVar.PmOppFreq[44] = 2400; PlatformSetupVar.PmOppVolt[44] = 980;
+      PlatformSetupVar.PmOppFreq[45] = 2600; PlatformSetupVar.PmOppVolt[45] = 1000;
       // Domain 4: CPU Big G1
-      PlatformSetupVar.PmOppFreq[52] = 800;  PlatformSetupVar.PmOppVolt[52] = 790;
-      PlatformSetupVar.PmOppFreq[53] = 1200; PlatformSetupVar.PmOppVolt[53] = 800;
-      PlatformSetupVar.PmOppFreq[54] = 1500; PlatformSetupVar.PmOppVolt[54] = 810;
-      PlatformSetupVar.PmOppFreq[55] = 1800; PlatformSetupVar.PmOppVolt[55] = 820;
-      PlatformSetupVar.PmOppFreq[56] = 2200; PlatformSetupVar.PmOppVolt[56] = 830;
-      PlatformSetupVar.PmOppFreq[57] = 2400; PlatformSetupVar.PmOppVolt[57] = 860;
-      PlatformSetupVar.PmOppFreq[58] = 2600; PlatformSetupVar.PmOppVolt[58] = 930;
+      PlatformSetupVar.PmOppFreq[52] = 800;  PlatformSetupVar.PmOppVolt[52] = 880;
+      PlatformSetupVar.PmOppFreq[53] = 1200; PlatformSetupVar.PmOppVolt[53] = 900;
+      PlatformSetupVar.PmOppFreq[54] = 1500; PlatformSetupVar.PmOppVolt[54] = 920;
+      PlatformSetupVar.PmOppFreq[55] = 1800; PlatformSetupVar.PmOppVolt[55] = 940;
+      PlatformSetupVar.PmOppFreq[56] = 2200; PlatformSetupVar.PmOppVolt[56] = 960;
+      PlatformSetupVar.PmOppFreq[57] = 2400; PlatformSetupVar.PmOppVolt[57] = 980;
+      PlatformSetupVar.PmOppFreq[58] = 2600; PlatformSetupVar.PmOppVolt[58] = 1000;
       // Domain 5: CPU Mid G0
-      PlatformSetupVar.PmOppFreq[65] = 800;  PlatformSetupVar.PmOppVolt[65] = 790;
-      PlatformSetupVar.PmOppFreq[66] = 1200; PlatformSetupVar.PmOppVolt[66] = 800;
-      PlatformSetupVar.PmOppFreq[67] = 1500; PlatformSetupVar.PmOppVolt[67] = 810;
-      PlatformSetupVar.PmOppFreq[68] = 1800; PlatformSetupVar.PmOppVolt[68] = 820;
-      PlatformSetupVar.PmOppFreq[69] = 2000; PlatformSetupVar.PmOppVolt[69] = 820;
-      PlatformSetupVar.PmOppFreq[70] = 2200; PlatformSetupVar.PmOppVolt[70] = 860;
-      PlatformSetupVar.PmOppFreq[71] = 2400; PlatformSetupVar.PmOppVolt[71] = 930;
+      PlatformSetupVar.PmOppFreq[65] = 800;  PlatformSetupVar.PmOppVolt[65] = 880;
+      PlatformSetupVar.PmOppFreq[66] = 1200; PlatformSetupVar.PmOppVolt[66] = 900;
+      PlatformSetupVar.PmOppFreq[67] = 1500; PlatformSetupVar.PmOppVolt[67] = 920;
+      PlatformSetupVar.PmOppFreq[68] = 1800; PlatformSetupVar.PmOppVolt[68] = 940;
+      PlatformSetupVar.PmOppFreq[69] = 2000; PlatformSetupVar.PmOppVolt[69] = 960;
+      PlatformSetupVar.PmOppFreq[70] = 2200; PlatformSetupVar.PmOppVolt[70] = 980;
+      PlatformSetupVar.PmOppFreq[71] = 2400; PlatformSetupVar.PmOppVolt[71] = 1000;
       // Domain 6: CPU Mid G1
-      PlatformSetupVar.PmOppFreq[78] = 800;  PlatformSetupVar.PmOppVolt[78] = 790;
-      PlatformSetupVar.PmOppFreq[79] = 1200; PlatformSetupVar.PmOppVolt[79] = 800;
-      PlatformSetupVar.PmOppFreq[80] = 1500; PlatformSetupVar.PmOppVolt[80] = 810;
-      PlatformSetupVar.PmOppFreq[81] = 1800; PlatformSetupVar.PmOppVolt[81] = 820;
-      PlatformSetupVar.PmOppFreq[82] = 2000; PlatformSetupVar.PmOppVolt[82] = 820;
-      PlatformSetupVar.PmOppFreq[83] = 2200; PlatformSetupVar.PmOppVolt[83] = 860;
-      PlatformSetupVar.PmOppFreq[84] = 2400; PlatformSetupVar.PmOppVolt[84] = 930;
+      PlatformSetupVar.PmOppFreq[78] = 800;  PlatformSetupVar.PmOppVolt[78] = 880;
+      PlatformSetupVar.PmOppFreq[79] = 1200; PlatformSetupVar.PmOppVolt[79] = 900;
+      PlatformSetupVar.PmOppFreq[80] = 1500; PlatformSetupVar.PmOppVolt[80] = 920;
+      PlatformSetupVar.PmOppFreq[81] = 1800; PlatformSetupVar.PmOppVolt[81] = 940;
+      PlatformSetupVar.PmOppFreq[82] = 2000; PlatformSetupVar.PmOppVolt[82] = 960;
+      PlatformSetupVar.PmOppFreq[83] = 2200; PlatformSetupVar.PmOppVolt[83] = 980;
+      PlatformSetupVar.PmOppFreq[84] = 2400; PlatformSetupVar.PmOppVolt[84] = 1000;
       // Domain 7: DSU
-      PlatformSetupVar.PmOppFreq[91] = 400;  PlatformSetupVar.PmOppVolt[91] = 790;
-      PlatformSetupVar.PmOppFreq[92] = 1300; PlatformSetupVar.PmOppVolt[92] = 790;
+      PlatformSetupVar.PmOppFreq[91] = 1200;  PlatformSetupVar.PmOppVolt[91] = 950;
+      PlatformSetupVar.PmOppFreq[92] = 1300; PlatformSetupVar.PmOppVolt[92] = 1000;
       // Domain 8: NPU
       PlatformSetupVar.PmOppFreq[104] = 400;
       PlatformSetupVar.PmOppFreq[105] = 600;
@@ -686,9 +687,9 @@ PlatformSetupVariableInit (
       // Domain 10: CI700
       PlatformSetupVar.PmOppFreq[130] = 1500;
       // Domain 11: MMHUB
-      PlatformSetupVar.PmOppFreq[143] = 350;
+      PlatformSetupVar.PmOppFreq[143] = 300;
       PlatformSetupVar.PmOppFreq[144] = 600;
-      PlatformSetupVar.PmOppFreq[145] = 750;
+      PlatformSetupVar.PmOppFreq[145] = 700;
       // TDP defaults (mW) — matches pmic_config.h stock EDP power caps
       PlatformSetupVar.PmTdp[0] = 18500;  // DPM_EDP_CPU_LIT
       PlatformSetupVar.PmTdp[1] = 19500;  // DPM_EDP_CPU_GM0
@@ -700,9 +701,33 @@ PlatformSetupVariableInit (
       PlatformSetupVar.PmTdp[7] = 35000;  // DPM_EDP_SOC
 
       PlatformSetupVar.PmSocVoltagePolarity = 0;
-      PlatformSetupVar.PmSocVoltageOffset = 0;
+      PlatformSetupVar.PmSocVoltageOffset = 100;
 
       DEBUG ((DEBUG_INFO, "%a: Migrating PM defaults into existing variable\n", __FUNCTION__));
+      gRT->SetVariable (
+             PLATFORM_SETUP_VAR,
+             &gPlatformSetupVariableGuid,
+             EFI_VARIABLE_NON_VOLATILE | EFI_VARIABLE_BOOTSERVICE_ACCESS,
+             sizeof (PLATFORM_SETUP_DATA),
+             &PlatformSetupVar
+             );
+    } else if (PlatformSetupVar.PmOppFreq[31] != 0 || PlatformSetupVar.PmOppFreq[32] != 0 ||
+               PlatformSetupVar.PmOppVolt[31] != 0 || PlatformSetupVar.PmOppVolt[32] != 0) {
+      //
+      // Migration: the CPU Little (A520) table went from 7 visible entries to
+      // 5 (6 in BL1 incl. the hidden OPP[0]). Slots 31/32 are never used now,
+      // so a value there means the old layout: load the new Little defaults
+      // so setup shows them and PmConfigUpdateDxe writes them to pm_config.
+      //
+      PlatformSetupVar.PmOppFreq[26] = 800;  PlatformSetupVar.PmOppVolt[26] = 880;
+      PlatformSetupVar.PmOppFreq[27] = 1000; PlatformSetupVar.PmOppVolt[27] = 910;
+      PlatformSetupVar.PmOppFreq[28] = 1200; PlatformSetupVar.PmOppVolt[28] = 940;
+      PlatformSetupVar.PmOppFreq[29] = 1400; PlatformSetupVar.PmOppVolt[29] = 970;
+      PlatformSetupVar.PmOppFreq[30] = 1700; PlatformSetupVar.PmOppVolt[30] = 1000;
+      PlatformSetupVar.PmOppFreq[31] = 0;    PlatformSetupVar.PmOppVolt[31] = 0;
+      PlatformSetupVar.PmOppFreq[32] = 0;    PlatformSetupVar.PmOppVolt[32] = 0;
+
+      DEBUG ((DEBUG_INFO, "%a: Migrating CPU Little OPPs to the 6-entry table\n", __FUNCTION__));
       gRT->SetVariable (
              PLATFORM_SETUP_VAR,
              &gPlatformSetupVariableGuid,

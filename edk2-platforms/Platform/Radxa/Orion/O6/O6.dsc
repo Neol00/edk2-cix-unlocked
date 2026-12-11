@@ -55,6 +55,10 @@
   DEFINE I2C_HID_ENABLE             = TRUE
   DEFINE FW_UPDATE_ENABLE           = TRUE
   DEFINE PCIE_HOST_ENABLE           = TRUE
+  # Slot power limit (W) the x8 root port advertises to its card; CIX's
+  # PcieInitDxe advertises none (0 W), which keeps Tesla GPUs at half clocks.
+  # 0 = stock CIX driver.  The Makefile's PCIE_X8_SLOT_POWER_W overrides this.
+  DEFINE PCIE_X8_SLOT_POWER_W       = 75
   DEFINE SOC_CDNSP_HOST_ENABLE      = TRUE
   DEFINE PLATFORM_PD_ENABLE         = TRUE
   DEFINE SOC_GMAC_ENABLE            = FALSE
@@ -66,6 +70,16 @@
   DEFINE VARIABLE_SUPPORT           = $(COMPILE_VARIABLE_TYPE)
   DEFINE STMM_SUPPORT               = $(COMPILE_STMM_SUPPORT)
   DEFINE REALTEK_LAN_DRIVER_SUPPORT = FALSE
+  # Radxa RTL8126 UNDI (Platform/Radxa/Drivers/RTL8126, closed binary): UEFI network
+  # boot on the onboard 5GbE ports.  FALSE = the firmware never touches the NICs, to
+  # test whether the state it leaves causes the r8169 IOVA-0 SMMU fault storm in Linux.
+  DEFINE RTL8126_UNDI_SUPPORT       = FALSE
+  # x86 option-ROM emulator (X86EmulatorDxe): runs x64 GPU option ROMs (GOP) at
+  # boot.  Radxa firmware does not ship it.  FALSE = no x86 GPU ROM runs, so the
+  # Linux driver initialises (POSTs) the card itself -- testing whether an
+  # emulated V100 ROM leaves the card half-initialised (RmInitAdapter 0x24:0x72,
+  # nouveau SEC2 UNBOUND_INST_BLOCK).  Costs firmware-time display on add-in GPUs.
+  DEFINE X86_OPROM_EMULATOR         = TRUE
   DEFINE PM_CONFIG_UPDATE_SUPPORT   = TRUE
   DEFINE MEM_CONFIG_UPDATE_SUPPORT  = TRUE
   DEFINE DYNAMIC_ACPI_CPU_ENABLE    = TRUE

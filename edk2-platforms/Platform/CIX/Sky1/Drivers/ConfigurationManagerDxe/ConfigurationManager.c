@@ -10,6 +10,7 @@
 #include <IndustryStandard/MemoryMappedConfigurationSpaceAccessTable.h>
 #include <IndustryStandard/SerialPortConsoleRedirectionTable.h>
 #include <Library/ArmLib.h>
+#include <Library/BaseLib.h>
 #include <Library/DebugLib.h>
 #include <Library/IoLib.h>
 #include <Library/PcdLib.h>
@@ -252,6 +253,21 @@ InitializeCmArmCpcInfo (
     CpuCpcInfo[i].LowestPerformanceInteger          = LowestPerf;
     CpuCpcInfo[i].LowestFrequencyInteger            = ROUND_TO_10_MHZ (ROUND_DIVISION (LowestPerf * CpcGranularity, 1000000));
     CpuCpcInfo[i].NominalFrequencyInteger           = ROUND_TO_10_MHZ ((NominalPerf * CpcGranularity) / 1000000);
+
+    //
+    // The perf values above are SCMI performance levels (CpcGranularity Hz
+    // per level), not MHz, so the REF_PERF default of 1000 ("1000 MHz") is
+    // wrong here.  The reference counter is the AMU constant counter, which
+    // runs at the generic timer frequency (CNTFRQ, 1 GHz on Sky1); express
+    // that rate in the same perf-level units, or OSPM computes the delivered
+    // frequency (cpuinfo_cur_freq) off by the level/MHz ratio (about 3.15x
+    // low on the A720s, 1.24x on the A520s).
+    //
+    if (CpcGranularity != 0) {
+      CpuCpcInfo[i].ReferencePerformanceInteger = (UINT32)DivU64x32 (ArmReadCntFrq (), CpcGranularity);
+    }
+
+    DEBUG ((DEBUG_INFO, "ReferencePerformanceInteger = %d\n", CpuCpcInfo[i].ReferencePerformanceInteger));
     DEBUG ((DEBUG_INFO, "LowestFrequencyInteger = %d\n", CpuCpcInfo[i].LowestFrequencyInteger));
     DEBUG ((DEBUG_INFO, "NominalFrequencyInteger = %d\n", CpuCpcInfo[i].NominalFrequencyInteger));
   }

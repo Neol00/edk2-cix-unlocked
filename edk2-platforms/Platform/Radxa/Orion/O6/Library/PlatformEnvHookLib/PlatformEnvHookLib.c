@@ -99,6 +99,8 @@ GPIO_CFG  GpioCfgTable[] = {
 };
 
 PINMUX_CFG  PinMuxCfgTable[] = {
+  { S5_DOMAIN,       IO_S5_USB_OC0_L,        IO_FUNC00,   PU_DEFAULT, PD_DEFAULT, ST_DEFAULT, DRV_STREN_DEFAULT }, // GPIO030 = GBE1_PEWAKE_L (func1 would be USB_OC0_L; 10K to +1.8V_ALW)
+  { S5_DOMAIN,       IO_S5_USB_OC3_L,        IO_FUNC00,   PU_DEFAULT, PD_DEFAULT, ST_DEFAULT, DRV_STREN_DEFAULT }, // GPIO033 = GBE2_PEWAKE_L (func1 would be USB_OC3_L; 10K to +1.8V_ALW)
   { S5_DOMAIN,       IO_S5_USB_OC4_L,        IO_FUNC00,   PU_DEFAULT, PD_DEFAULT, ST_DEFAULT, DRV_STREN_DEFAULT }, // USBA_OC4_L
   { S5_DOMAIN,       IO_S5_USB_OC5_L,        IO_FUNC00,   PU_DEFAULT, PD_DEFAULT, ST_DEFAULT, DRV_STREN_DEFAULT }, // USBA_OC5_L
   { S5_DOMAIN,       IO_S5_USB_OC6_L,        IO_FUNC00,   PU_DEFAULT, PD_DEFAULT, ST_DEFAULT, DRV_STREN_DEFAULT }, // USBC_OC0_L
@@ -557,6 +559,12 @@ RtcWakupEnable (
   } else {
     GpioConfig (11, INPUT, INOUT_VALUE_DEFAULT, INTERRUPT_DISABLE, LEVEL_LOW);
   }
+
+  // GBE1/GBE2_PEWAKE_L (RTL8126 WAKE#): never a wake source while running.
+  // With Wake on LAN enabled, ArmPsciResetSystemLib arms them at shutdown;
+  // this clears them again after the wake (or any) boot.
+  GpioConfig (30, INPUT, INOUT_VALUE_DEFAULT, INTERRUPT_DISABLE, LEVEL_LOW);
+  GpioConfig (33, INPUT, INOUT_VALUE_DEFAULT, INTERRUPT_DISABLE, LEVEL_LOW);
 
   return EFI_SUCCESS;
 }

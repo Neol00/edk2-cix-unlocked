@@ -120,7 +120,7 @@ typedef struct {
   UINT8     LightSensorCtrl;
   UINT8     CpuLpiState;
   UINT8     SpcrEnable;
-  UINT8     Reserved0;
+  UINT8     WakeOnLan;                   // was Reserved0 (same layout); 0 = off
   UINT8     EcFanMode;
 
   //

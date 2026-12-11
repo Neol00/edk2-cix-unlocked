@@ -114,34 +114,37 @@ The output image is at `Build/O6/RELEASE_GCC5/cix_flash_all.bin`.
 
 ## OPP table configuration
 
-The Power Management menu in BIOS settings lets you tune frequency and voltage for each DVFS domain. All values default to the stock OPP tables. Changes are written to the pm_config binary on SPI flash and take effect after an automatic cold reset.
+The Power Management menu in BIOS settings lets you tune frequency and voltage for each DVFS domain. The defaults are this BIOS's own tuned table, not CIX/Radxa stock: the stock voltages were not stable enough on my board, so the defaults run higher voltages (and a few different frequencies). The same values are used in the menu defaults, the first-boot setup variable and the built-in pm_config (`opp_config_custom.h`). Changes are written to the pm_config binary on SPI flash and take effect after an automatic cold reset.
 
 ### Domains
 
-| Domain | Stock entries | Freq range (MHz) | Voltage | Notes |
-|--------|--------------|-------------------|---------|-------|
-| GPU Core | 7 | 250–1100 | 800 mV | Configurable |
-| GPU Top | 6 | 250–1000 | 800 mV | Configurable |
-| CPU Little | 7 | 800–2200 | 790-930 mV | Configurable |
-| CPU Big G0 | 7 | 800–2600 | 790–930 mV | Configurable |
-| CPU Big G1 | 7 | 800–2600 | 790–930 mV | Configurable |
-| CPU Mid G0 | 7 | 800–2400 | 790–930 mV | Configurable |
-| CPU Mid G1 | 7 | 800–2400 | 790–930 mV | Configurable |
-| DSU | 2 | 400–1300 | 790 mV | Configurable |
+| Domain | Entries | Default freq (MHz) | Default voltage | Notes |
+|--------|---------|--------------------|-----------------|-------|
+| GPU Core | 7 | 250–1100 | 900 mV | Configurable |
+| GPU Top | 6 | 250–1100 | 900 mV | Configurable |
+| CPU Little | 7 | 800–2200 | 880–1000 mV | Configurable |
+| CPU Big G0 | 7 | 800–2600 | 880–1000 mV | Configurable |
+| CPU Big G1 | 7 | 800–2600 | 880–1000 mV | Configurable |
+| CPU Mid G0 | 7 | 800–2400 | 880–1000 mV | Configurable |
+| CPU Mid G1 | 7 | 800–2400 | 880–1000 mV | Configurable |
+| DSU | 2 | 1200–1300 | 950–1000 mV | Configurable |
 | NPU | 4 | 400–1200 | Fixed (SOC rail) | Frequency only |
 | VPU | 6 | 150–1200 | Fixed (SOC rail) | Frequency only |
-| MMHUB | 3 | 350–750 | Fixed (SOC rail) | Frequency only |
+| MMHUB | 3 | 300–700 | Fixed (SOC rail) | Frequency only |
+
+The SoC rail defaults to a **+100 mV** voltage offset (`SOC Voltage Offset`, positive polarity).
 
 ### TDP power caps
 
-Per-rail TDP limits in milliwatts. Stock defaults:
+Per-rail TDP limits in milliwatts. Defaults (unchanged from stock):
+
 | Rail | Stock TDP (mW) | Notes |
 |------|---------------|-------|
 | CPU Little | 18500 | Configurable |
-| CPU Big G0 | 19500 | Configurable |
-| CPU Big G1 | 19500 | Configurable |
-| CPU Mid G0 | 21000 | Configurable |
-| CPU Mid G1 | 21000 | Configurable |
+| CPU Mid G0 | 19500 | Configurable |
+| CPU Mid G1 | 19500 | Configurable |
+| CPU Big G0 | 21000 | Configurable |
+| CPU Big G1 | 21000 | Configurable |
 | DSU | 18000 | Configurable |
 | GPU | 20000 | Configurable |
 | SOC | 35000 | Configurable |
@@ -157,7 +160,7 @@ I have not tested this BIOS on any board other than the first 64 GB revision. Ne
 > **This means a unstable max DSU entry can "brick" your board.** If you set the maximum DSU frequency to an unstable value, the system will attempt to boot at that frequency, fail, and **there is no software recovery**. You will need an **external SPI flash programmer** to reflash the BIOS and recover the board.
 >
 > **Safe guidelines for DSU:**
-> - Most values above stock 1300 MHz will require higher voltage and testing.
+> - Most values above the default 1300 MHz will require higher voltage and testing.
 > - You will most likely hit a dead end near 3 Ghz with this SoC so setting the DSU to anything above 1500 MHz is not necessary.
 > - Keep the max DSU frequency exactly half of what you set the max CPU frequency to and you will most likely not brick your board, my board can reach higher DSU values up to 1900 MHz but not go above 2800 MHz on any CPU domains.
 > - Do not increase the DSU maximum frequency significantly unless you are certain the value is stable.
@@ -167,14 +170,14 @@ For all other domains this BIOS includes a **safe sustained OPP entry** that pre
 
 ### Overclock safety mechanism
 
-Every domain contains a **hidden OPP entry at index 0** that is hardcoded to safe values: **GPU 250 MHz at 800 mV**, **CPU 800 MHz at 790 mV**, **NPU 400 MHz**, **VPU 150 MHz**, **MMHUB 350 MHz**. These entries are:
+Every domain contains a **hidden OPP entry at index 0** that is hardcoded to safe values, equal to each domain's default entry 1: **GPU 250 MHz at 900 mV**, **CPU 800 MHz at 880 mV**, **DSU 1200 MHz at 950 mV** (unused, see the DSU warning), **NPU 400 MHz**, **VPU 150 MHz**, **MMHUB 300 MHz**. They are set only in `pm_config/opp_config_custom.h`. These entries are:
 
 - **The sustained frequency** — the `sustained_idx` field in pm_config points to this entry, so the SE/SCP firmware always configures the CPU cores to boot at 800 MHz. This is the frequency used during early boot, UEFI, and GRUB. **Exception: the DSU ignores this entry** — see the DSU warning above.
 - **Hidden from the BIOS menu** — users cannot see or modify this entry. It does not appear in the Power Management settings.
 - **Never patched from NVRAM** — the OPP patching driver (`PmConfigUpdateDxe`) skips this entry entirely. Even if NVRAM contains bad values for every other entry, the safe entry remains untouched.
 - **Always present** — even after "Reset to Defaults" or clearing NVRAM, this entry exists in the stock pm_config binary.
 
-**Why this prevents bricking:** The SE firmware reads pm_config and configures the SCP before the ARM CPU cores start. The sustained OPP entry determines the frequency at which the cores are brought up. Since this is always 800 MHz / 790 mV for the CPU (a safe, stable value), the CPU cores will always start successfully and reach UEFI. Linux DVFS then scales to higher frequencies using the other OPP entries — if those are unstable, Linux crashes but a simple reboot gets you back to UEFI where you can fix the values. **This does not apply to the DSU** — see the DSU warning above.
+**Why this prevents bricking:** The SE firmware reads pm_config and configures the SCP before the ARM CPU cores start. The sustained OPP entry determines the frequency at which the cores are brought up. Since this is always 800 MHz / 880 mV for the CPU (a safe, stable value), the CPU cores will always start successfully and reach UEFI. Linux DVFS then scales to higher frequencies using the other OPP entries — if those are unstable, Linux crashes but a simple reboot gets you back to UEFI where you can fix the values. **This does not apply to the DSU** — see the DSU warning above.
 
 **What the BIOS displays:** The Hardware Information page shows the CPU sustained frequency as **800 MHz**. This is normal — it reflects the safe boot frequency, not the maximum frequency your CPU will run at under Linux. Linux will scale up to the highest stable OPP entry automatically.
 
@@ -237,7 +240,7 @@ The BIOS settings form exposes 58 frequency fields and 45 voltage fields, plus 8
 - **DSU Frequency:** 400–2250 MHz
 - **NPU Frequency:** 400–3000 MHz
 - **VPU Frequency:** 150–3000 MHz
-- **MMHUB Frequency:** 350–3000 MHz
+- **MMHUB Frequency:** 200–3000 MHz (first entry), 350–3000 MHz (others)
 - **Voltage:** 0–1600 mV (0 = keep stock default)
 - **TDP:** 0–65000 mW (0 = keep stock default)
 
@@ -316,7 +319,7 @@ This ensures the OS sees the correct GPU voltage limit matching the user's confi
 
 ~~**Removing the CMOS battery will not help** — the bad pm_config is stored on SPI NOR flash, not in volatile CMOS/NVRAM. The SE firmware reads it from SPI flash regardless of battery state.~~
 
-**This is no longer the case.** The safe sustained OPP entry ensures the CPU always boots at 800 MHz / 790 mV, so UEFI always loads. This safeguard works for all domains except the DSU. The DSU will always run at the highest allowed frequency so be careful! Bad values in other OPP entries may crash Linux but can always be fixed from the BIOS menu.
+**This is no longer the case.** The safe sustained OPP entry ensures the CPU always boots at 800 MHz / 880 mV, so UEFI always loads. This safeguard works for all domains except the DSU. The DSU will always run at the highest allowed frequency so be careful! Bad values in other OPP entries may crash Linux but can always be fixed from the BIOS menu.
 
 ### ~~What you need to recover~~
 
@@ -393,10 +396,6 @@ All 16 thermal zones should appear (4 CPU clusters, 3 GPU, VPU, NPU, 2 DDR, CI70
 # Verify L1/L2/L3 cache sizes are reported
 lscpu | grep -i cache
 
-# Per-core cache details
-ls /sys/devices/system/cpu/cpu0/cache/index*/
-```
-
 ### DSU performance counters
 ```bash
 # Check if the DSU PMU is detected
@@ -406,14 +405,3 @@ ls /sys/bus/event_source/devices/arm_dsu_0/
 perf stat -e arm_dsu_0/cycles/ sleep 1
 ```
 
-### PCIe AER
-```bash
-# Verify AER is OS-controlled (should show AER in OS controls)
-dmesg | grep _OSC
-```
-
-### SMMU
-```bash
-# Should show no HTTU override warnings
-dmesg | grep -i httu
-```

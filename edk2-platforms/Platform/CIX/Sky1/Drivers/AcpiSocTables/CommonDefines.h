@@ -65,6 +65,49 @@
 // RMR
 #define RMR_GOP_ENABLE  1
 
+//
+// CIX vendor Cadence PCIe controller nodes (CIXH2020, PRC0-PRC4).
+//
+// Only CIX's vendor kernel binds these.  Mainline Linux drives the root
+// complexes as generic ECAM host bridges through the PNP0A08 PCI0-PCI4 nodes;
+// its sky1-pcie driver is device-tree only and has no CIXH2020 match.  Present
+// PRCx nodes therefore do nothing on mainline except fail platform-device
+// creation (-16, over their DWordIo window, which arm64 cannot represent) and
+// risk double-claiming ECAM.  Set to 1 only for a CIX vendor kernel.
+//
+#define VENDOR_PCIE_NODES_ENABLE  0
+
+//
+// x8 slot (PCIe requester IDs 0xC000-0xFFFF, buses C0-FF) bypasses the PCIe
+// SMMU.  Under SMMU translation a Tesla V100 fails RmInitAdapter
+// (0x24:0x72) on drivers 550 and 580; with iommu.passthrough=1 it initialises,
+// but global passthrough breaks the USB/storage controllers.  So only the x8
+// slot is taken out of translation:
+//   - the IORT root-complex node maps 0xC000-0xFFFF straight to the ITS (Linux
+//     attaches no IOMMU domain to those devices), and
+//   - a PCIe RMR node lists 0xC000-0xFFFF, so Linux installs bypass stream
+//     table entries for them when the shared SMMU starts.  Without the RMR the
+//     SMMU, which the other ports keep enabled, would abort the x8 traffic
+//     (C_BAD_STREAMID).
+// Set to 0 to translate the x8 slot like every other port again.
+//
+#define PCIE_X8_SMMU_BYPASS  1
+
+//
+// PCIe controls the OS may take over through _OSC (PCI Firmware Spec 4.5):
+//   BIT0 native hot plug   BIT1 SHPC   BIT2 PME   BIT3 AER
+//   BIT4 PCIe capability structure   BIT5 LTR   BIT7 DPC
+// 0xFD (everything but SHPC, used since V2.3) made the onboard RTL8126 issue a
+// DMA write to address 0 for roughly every packet -- the arm-smmu-v3
+// F_TRANSLATION storm -- under r8169 and r8126 alike; booting with
+// pcie_ports=compat (Linux requests no _OSC control) made it stop completely
+// with the SMMU still translating.  0x10 grants only the capability structure,
+// as CIX/Radxa firmware does.  Trade-off: Linux no longer handles AER/PME/
+// hotplug/LTR/DPC natively, and logs "_OSC: platform does not support" for
+// them.  Narrow down by adding bits back one at a time if needed.
+//
+#define PCIE_OSC_CONTROL_MASK  0x10
+
 #define PMCG_ENABLE     0
 #if PMCG_ENABLE
   #define PCIE_PMCG_ENABLE        PCIE_SMMU_ENABLE

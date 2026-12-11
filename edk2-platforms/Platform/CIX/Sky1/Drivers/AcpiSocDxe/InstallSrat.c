@@ -46,6 +46,11 @@
 #define SRAT_CPU_COUNT      12
 #define SRAT_PROXIMITY_DOM  0
 
+typedef struct {
+  UINT64    Base;
+  UINT64    End;     // exclusive
+} SRAT_RANGE;
+
 /**
   Build and install a SRAT table derived from the current EFI memory map.
 
@@ -74,6 +79,14 @@ AcpiInstallSratTable (
   EFI_MEMORY_DESCRIPTOR                               *Desc;
   UINTN                                               NumDesc;
   UINTN                                               Idx;
+  UINTN                                               Jdx;
+
+  // Collected DRAM ranges, sorted and merged before emitting
+  SRAT_RANGE                                          *Ranges;
+  SRAT_RANGE                                          Tmp;
+  UINTN                                               RangeCount;
+  UINT64                                              RunBase;
+  UINT64                                              RunEnd;
 
   // SRAT output buffer
   UINTN                                               BufSize;
@@ -170,7 +183,22 @@ AcpiInstallSratTable (
   //      - EfiPalCode                                      (x86 only)
   //      - Regions below SRAT_DDR_LOW_BASE                 (SoC MMIO space)
   // ----------------------------------------------------------------
-  MemEntries = 0;
+  //
+  //    Linux keeps at most NR_NODE_MEMBLKS (2 * MAX_NUMNODES) affinity ranges
+  //    and discards the whole SRAT ("too many memblk ranges ... SRAT not
+  //    used") when there are more.  One entry per EFI descriptor easily
+  //    exceeds that, so collect the ranges, sort them, and merge every run
+  //    of contiguous or overlapping ranges into a single entry.  All memory is
+  //    in one proximity domain, so merging loses nothing.
+  //
+  Ranges = AllocatePool (NumDesc * sizeof (*Ranges));
+  if (Ranges == NULL) {
+    FreePool (MemMap);
+    FreePool (Buf);
+    return EFI_OUT_OF_RESOURCES;
+  }
+
+  RangeCount = 0;
   for (Idx = 0; Idx < NumDesc; Idx++) {
     Desc = (EFI_MEMORY_DESCRIPTOR *)((UINT8 *)MemMap + (Idx * DescSize));
 
@@ -180,8 +208,36 @@ AcpiInstallSratTable (
       continue;
     }
 
-    if (Desc->PhysicalStart < SRAT_DDR_LOW_BASE) {
+    if ((Desc->PhysicalStart < SRAT_DDR_LOW_BASE) || (Desc->NumberOfPages == 0)) {
       continue;
+    }
+
+    Ranges[RangeCount].Base = Desc->PhysicalStart;
+    Ranges[RangeCount].End  = Desc->PhysicalStart + EFI_PAGES_TO_SIZE ((UINTN)Desc->NumberOfPages);
+    RangeCount++;
+  }
+
+  FreePool (MemMap);
+
+  //
+  // Insertion sort by base; the map is normally sorted already, so this is
+  // close to linear.
+  //
+  for (Idx = 1; Idx < RangeCount; Idx++) {
+    Tmp = Ranges[Idx];
+    for (Jdx = Idx; (Jdx > 0) && (Ranges[Jdx - 1].Base > Tmp.Base); Jdx--) {
+      Ranges[Jdx] = Ranges[Jdx - 1];
+    }
+
+    Ranges[Jdx] = Tmp;
+  }
+
+  MemEntries = 0;
+  for (Idx = 0; Idx < RangeCount; ) {
+    RunBase = Ranges[Idx].Base;
+    RunEnd  = Ranges[Idx].End;
+    for (Idx++; (Idx < RangeCount) && (Ranges[Idx].Base <= RunEnd); Idx++) {
+      RunEnd = MAX (RunEnd, Ranges[Idx].End);
     }
 
     MemAff = (EFI_ACPI_6_4_MEMORY_AFFINITY_STRUCTURE *)Ptr;
@@ -189,10 +245,10 @@ AcpiInstallSratTable (
     MemAff->Length          = (UINT8)sizeof (EFI_ACPI_6_4_MEMORY_AFFINITY_STRUCTURE);
     MemAff->ProximityDomain = SRAT_PROXIMITY_DOM;
     MemAff->Reserved1       = 0;
-    MemAff->AddressBaseLow  = (UINT32)(Desc->PhysicalStart & 0xFFFFFFFFULL);
-    MemAff->AddressBaseHigh = (UINT32)(Desc->PhysicalStart >> 32);
-    MemAff->LengthLow       = (UINT32)((Desc->NumberOfPages * EFI_PAGE_SIZE) & 0xFFFFFFFFULL);
-    MemAff->LengthHigh      = (UINT32)((Desc->NumberOfPages * EFI_PAGE_SIZE) >> 32);
+    MemAff->AddressBaseLow  = (UINT32)(RunBase & 0xFFFFFFFFULL);
+    MemAff->AddressBaseHigh = (UINT32)(RunBase >> 32);
+    MemAff->LengthLow       = (UINT32)((RunEnd - RunBase) & 0xFFFFFFFFULL);
+    MemAff->LengthHigh      = (UINT32)((RunEnd - RunBase) >> 32);
     MemAff->Reserved2       = 0;
     MemAff->Flags           = EFI_ACPI_6_4_MEMORY_AFFINITY_ENABLED;
     MemAff->Reserved3       = 0;
@@ -200,7 +256,7 @@ AcpiInstallSratTable (
     MemEntries++;
   }
 
-  FreePool (MemMap);
+  FreePool (Ranges);
 
   // ----------------------------------------------------------------
   // 6. Patch the total length and install.

@@ -10,6 +10,12 @@ SPDX-License-Identifier: BSD-2-Clause-Patent
 
 #include "PciBus.h"
 
+STATIC
+VOID
+Sky1PlaceSmallBarsBelow4G (
+  IN OUT PCI_IO_DEVICE  *PciIoDevice
+  );
+
 extern CHAR16                          *mBarTypeStr[];
 extern EDKII_DEVICE_SECURITY_PROTOCOL  *mDeviceSecurityProtocol;
 
@@ -289,6 +295,11 @@ PciSearchDevice (
   // Update the bar information for this PCI device so as to support some specific device
   //
   UpdatePciInfo (PciIoDevice, &IgnoreOptionRom);
+
+  //
+  // Sky1 x8 slot: keep a large-BAR card's small 64-bit BARs below 4 GB.
+  //
+  Sky1PlaceSmallBarsBelow4G (PciIoDevice);
 
   if (PciIoDevice->DevicePath == NULL) {
     return EFI_OUT_OF_RESOURCES;
@@ -1306,6 +1317,81 @@ DetermineDeviceAttribute (
   // End for IsListEmpty
   //
   return EFI_SUCCESS;
+}
+
+//
+// Sky1 x8 slot (root port bus 0xC0, endpoints on 0xC1-0xFF).
+//
+// A card whose 64-bit BAR is 16 GB or larger fills the slot's whole stock
+// 64-bit window (0x18_00000000-0x1B_FFFFFFFF).  Its other 64-bit BARs (e.g.
+// the 32 MB BAR3 of a Tesla M40 / V100) then land above it, at
+// 0x1C_00000000 and up, and cards in that layout fail to initialise
+// (RmInitAdapter 0x24:0x72) while working on x86.  Every card that works in
+// this slot keeps all its BARs inside the stock 16 GB.
+//
+// So, for such a card only, retype its small 64-bit BARs as 32-bit memory:
+// they are then allocated from the slot's own 32-bit window
+// (0x60000000-0x7FFFFFFF), which is known to reach the card (BAR0 lives
+// there).  A prefetchable BAR in a non-prefetchable window is always legal.
+// Cards without a 16 GB BAR are not touched.
+//
+#define SKY1_X8_FIRST_ENDPOINT_BUS   0xC1
+#define SKY1_X8_LARGE_BAR_THRESHOLD  SIZE_16GB
+#define SKY1_X8_SMALL_BAR_LIMIT      SIZE_256MB
+
+STATIC
+VOID
+Sky1PlaceSmallBarsBelow4G (
+  IN OUT PCI_IO_DEVICE  *PciIoDevice
+  )
+{
+  UINTN   BarIndex;
+  UINT64  Largest;
+
+  if ((PciIoDevice->BusNumber < SKY1_X8_FIRST_ENDPOINT_BUS) ||
+      IS_PCI_BRIDGE (&PciIoDevice->Pci) || IS_CARDBUS_BRIDGE (&PciIoDevice->Pci))
+  {
+    return;
+  }
+
+  Largest = 0;
+  for (BarIndex = 0; BarIndex < PCI_MAX_BAR; BarIndex++) {
+    if ((PciIoDevice->PciBar[BarIndex].BarType == PciBarTypePMem64) ||
+        (PciIoDevice->PciBar[BarIndex].BarType == PciBarTypeMem64))
+    {
+      Largest = MAX (Largest, PciIoDevice->PciBar[BarIndex].Length);
+    }
+  }
+
+  if (Largest < SKY1_X8_LARGE_BAR_THRESHOLD) {
+    return;
+  }
+
+  for (BarIndex = 0; BarIndex < PCI_MAX_BAR; BarIndex++) {
+    if (((PciIoDevice->PciBar[BarIndex].BarType != PciBarTypePMem64) &&
+         (PciIoDevice->PciBar[BarIndex].BarType != PciBarTypeMem64)) ||
+        (PciIoDevice->PciBar[BarIndex].Length == 0) ||
+        (PciIoDevice->PciBar[BarIndex].Length > SKY1_X8_SMALL_BAR_LIMIT) ||
+        PciIoDevice->PciBar[BarIndex].BarTypeFixed)
+    {
+      continue;
+    }
+
+    DEBUG ((
+      DEBUG_ERROR,   // ERROR level so it shows in RELEASE logs
+      "PciBus: %02x:%02x.%x BAR%d (0x%lx bytes, 64-bit) placed below 4 GB: "
+      "a 0x%lx-byte BAR fills the x8 64-bit window\n",
+      PciIoDevice->BusNumber,
+      PciIoDevice->DeviceNumber,
+      PciIoDevice->FunctionNumber,
+      BarIndex,
+      PciIoDevice->PciBar[BarIndex].Length,
+      Largest
+      ));
+
+    PciIoDevice->PciBar[BarIndex].BarType      = PciBarTypeMem32;
+    PciIoDevice->PciBar[BarIndex].BarTypeFixed = TRUE;
+  }
 }
 
 /**

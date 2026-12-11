@@ -231,6 +231,11 @@ PciHostBridgeGetRootBridges (
   }
 
   PcieGetMem64Windows (Mem64Windows);
+  //
+  // PcieInitDxe hard-codes the controller's 64-bit outbound window at 16 GB;
+  // widen the x8 slot's hardware window to match the layout handed to the OS.
+  //
+  PcieProgramMem64Windows (Mem64Windows);
 
   for (Loop = 0; Loop < PCIE_MAX_ROOTBRIDGE; Loop++) {
     if (ConfigData->Pcie.PcieLinkUpStatus[Loop] == FALSE) {

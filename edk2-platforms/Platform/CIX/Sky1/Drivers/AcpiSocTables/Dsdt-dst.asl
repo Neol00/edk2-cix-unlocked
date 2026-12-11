@@ -82,7 +82,14 @@ Device (DSTD) {
 Device (RAOP) {
   Name (_HID, "PRP0001")
   Name (_UID, 0x12)
-  Name (_STA, 0x3)
+  //
+  // Hidden: mainline ramoops only parses its configuration from a device-tree
+  // node (dev_of_node()); bound through PRP0001 under ACPI it gets no platform
+  // data and fails with "ramoops: NULL platform data" / -EINVAL on every boot.
+  // Kernel crash logs are kept by efi-pstore instead.  The memory region stays
+  // reserved, so a vendor kernel can still be pointed at it.
+  //
+  Name (_STA, 0x0)
   Name (_CRS, ResourceTemplate () {
     Memory32Fixed (ReadWrite, RAMOOPS_RES_BASE, RAMOOPS_RES_SIZE)
   })

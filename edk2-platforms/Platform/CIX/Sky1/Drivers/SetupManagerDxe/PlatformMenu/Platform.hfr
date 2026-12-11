@@ -203,6 +203,16 @@ endif;
         option text = STRING_TOKEN(STR_ENABLED),  value = 1, flags = RESET_REQUIRED;
       endoneof;
 
+      grayoutif ideqval PlatformSetupVar.OnBoardLanPower == 0;
+        oneof varid   = PlatformSetupVar.WakeOnLan,
+          prompt      = STRING_TOKEN(STR_WAKE_ON_LAN_PROMPT),
+          help        = STRING_TOKEN(STR_WAKE_ON_LAN_PROMPT_HELP),
+          default     = 0,
+          option text = STRING_TOKEN(STR_DISABLED), value = 0, flags = RESET_REQUIRED;
+          option text = STRING_TOKEN(STR_ENABLED),  value = 1, flags = RESET_REQUIRED;
+        endoneof;
+      endif;
+
       oneof varid   = PlatformSetupVar.IspCamera0Power,
         prompt      = STRING_TOKEN(STR_ISP_CAMERA0_PROMPT),
         help        = STRING_TOKEN(STR_ISP_CAMERA0_PROMPT_HELP),

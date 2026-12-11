@@ -92,7 +92,7 @@ Device (PRC0) { /* PCIE0 X8 */
 
   // PCIe is only available if PCIe link is up
   Method (_STA, 0x0, Serialized) {
-    If(\_SB.GETV(ARV_PCIE_RP_00_LINK_STS_OFFSET)){
+    If (LAnd (VENDOR_PCIE_NODES_ENABLE, \_SB.GETV (ARV_PCIE_RP_00_LINK_STS_OFFSET))) {
       Return (0xF)
     } else {
       Return (0x0)
@@ -366,7 +366,7 @@ Device (PRC1) { /* PCIE2 X4 */
 
   // PCIe is only available if PCIe link is up
   Method (_STA, 0x0, Serialized) {
-    If(\_SB.GETV(ARV_PCIE_RP_01_LINK_STS_OFFSET)){
+    If (LAnd (VENDOR_PCIE_NODES_ENABLE, \_SB.GETV (ARV_PCIE_RP_01_LINK_STS_OFFSET))) {
       Return (0xF)
     } else {
       Return (0x0)
@@ -627,7 +627,7 @@ Device (PRC2) { /* PCIE3 X2 */
 
   // PCIe is only available if PCIe link is up
   Method (_STA, 0x0, Serialized) {
-    If(\_SB.GETV(ARV_PCIE_RP_02_LINK_STS_OFFSET)){
+    If (LAnd (VENDOR_PCIE_NODES_ENABLE, \_SB.GETV (ARV_PCIE_RP_02_LINK_STS_OFFSET))) {
       Return (0xF)
     } else {
       Return (0x0)
@@ -841,7 +841,7 @@ Device (PRC3) { /* PCIE4 X1_1 */
 
   // PCIe is only available if PCIe link is up
   Method (_STA, 0x0, Serialized) {
-    If(\_SB.GETV(ARV_PCIE_RP_03_LINK_STS_OFFSET)){
+    If (LAnd (VENDOR_PCIE_NODES_ENABLE, \_SB.GETV (ARV_PCIE_RP_03_LINK_STS_OFFSET))) {
       Return (0xF)
     } else {
       Return (0x0)
@@ -1055,7 +1055,7 @@ Device (PRC4) { /* PCIE3 X1_0 */
 
   // PCIe is only available if PCIe link is up
   Method (_STA, 0x0, Serialized) {
-    If(\_SB.GETV(ARV_PCIE_RP_04_LINK_STS_OFFSET)){
+    If (LAnd (VENDOR_PCIE_NODES_ENABLE, \_SB.GETV (ARV_PCIE_RP_04_LINK_STS_OFFSET))) {
       Return (0xF)
     } else {
       Return (0x0)

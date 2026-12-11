@@ -27,6 +27,7 @@
   BaseLib
   BaseMemoryLib
   DebugLib
+  IoLib
   PciSegmentLib
   PlatformPcieLib
   UefiBootServicesTableLib

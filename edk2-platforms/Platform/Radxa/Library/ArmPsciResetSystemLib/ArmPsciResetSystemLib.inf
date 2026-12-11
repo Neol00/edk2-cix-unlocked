@@ -36,6 +36,11 @@
   TimerLib
   EcLib
   GpioLib
+  UefiBootServicesTableLib
+  UefiRuntimeServicesTableLib
+
+[Guids]
+  gPlatformSetupVariableGuid
 
 [Pcd]
   gArmTokenSpaceGuid.PcdSystemProductName

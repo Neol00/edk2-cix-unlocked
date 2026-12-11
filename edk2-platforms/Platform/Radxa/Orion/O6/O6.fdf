@@ -158,7 +158,9 @@ READ_LOCK_STATUS   = TRUE
   INF Platform/Radxa/Orion/O6/Drivers/PlatformSmbios/PlatformSmbios.inf
 !endif
 
+!if $(RTL8126_UNDI_SUPPORT) == TRUE
   INF Platform/Radxa/Drivers/RTL8126/RtkUndiDxe.inf
+!endif
 
   INF Platform/Radxa/Orion/O6/DeviceTree/DeviceTree.inf
 

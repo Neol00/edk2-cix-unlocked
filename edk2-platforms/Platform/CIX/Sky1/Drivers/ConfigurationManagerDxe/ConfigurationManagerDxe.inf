@@ -31,6 +31,8 @@
 
 
 [LibraryClasses]
+  ArmLib
+  BaseLib
   PrintLib
   UefiBootServicesTableLib
   UefiDriverEntryPoint

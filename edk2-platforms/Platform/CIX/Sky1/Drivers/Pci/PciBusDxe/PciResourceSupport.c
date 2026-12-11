@@ -1298,6 +1298,36 @@ ProgramBar (
                    1,
                    &Address
                    );
+
+      //
+      // A physically 64-bit memory BAR placed below 4 GB (retyped as 32-bit)
+      // still decodes its upper register.  Clear it: after a warm reboot it
+      // can still hold the OS's previous above-4G address.
+      //
+      if (((Node->PciDev->PciBar[Node->Bar]).BarType == PciBarTypeMem32) ||
+          ((Node->PciDev->PciBar[Node->Bar]).BarType == PciBarTypePMem32))
+      {
+        UINT32  BarLow;
+        UINT32  Zero;
+
+        PciIo->Pci.Read (
+                     PciIo,
+                     EfiPciIoWidthUint32,
+                     (Node->PciDev->PciBar[Node->Bar]).Offset,
+                     1,
+                     &BarLow
+                     );
+        if ((BarLow & 0x07) == 0x04) {
+          Zero = 0;
+          PciIo->Pci.Write (
+                       PciIo,
+                       EfiPciIoWidthUint32,
+                       (UINT8)((Node->PciDev->PciBar[Node->Bar]).Offset + 4),
+                       1,
+                       &Zero
+                       );
+        }
+      }
     //
     // Continue to the case PciBarTypeOpRom to set the BaseAddress.
     // PciBarTypeOpRom is a virtual BAR only in root bridge, to capture

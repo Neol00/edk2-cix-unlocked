@@ -16,7 +16,7 @@
 
 #define PMCG_COUNT       (PCIE_PMCG_ENABLE + MM_HUB_PMCG_ENABLE + SUB_SYSTEM_PMCG_ENABLE)
 #define MM_NODE_COUNT    (MM_HUB_SMMU_ENABLE + DPU_SMMU_ENABLE*10 + NPU_SMMU_ENABLE*1 + ISP_SMMU_ENABLE*1 + CSI_SMMU_ENABLE*2)
-#define IORT_NODE_COUNT  (PCIE_SMMU_ENABLE*3 + MM_NODE_COUNT + SUB_SYSTEM_SMMU_ENABLE*1 + RMR_GOP_ENABLE*1 + PCIE_SMMU_ENABLE*1 + PMCG_COUNT)
+#define IORT_NODE_COUNT  (PCIE_SMMU_ENABLE*3 + MM_NODE_COUNT + SUB_SYSTEM_SMMU_ENABLE*1 + RMR_GOP_ENABLE*1 + PCIE_SMMU_ENABLE*PCIE_X8_SMMU_BYPASS + PMCG_COUNT)
 
 #pragma pack(1)
 
@@ -30,9 +30,15 @@ typedef struct {
   EFI_ACPI_6_0_IO_REMAPPING_ID_TABLE      SmmuIdMap;
 } ARM_EFI_ACPI_6_0_IO_REMAPPING_SMMU3_NODE;
 
+#if PCIE_X8_SMMU_BYPASS
+#define PCIE_RC_ID_MAPPINGS  2
+#else
+#define PCIE_RC_ID_MAPPINGS  1
+#endif
+
 typedef struct {
   EFI_ACPI_6_0_IO_REMAPPING_RC_NODE     RcNode;
-  EFI_ACPI_6_0_IO_REMAPPING_ID_TABLE    RcIdMap;
+  EFI_ACPI_6_0_IO_REMAPPING_ID_TABLE    RcIdMap[PCIE_RC_ID_MAPPINGS];
 } ARM_EFI_ACPI_6_0_IO_REMAPPING_RC_NODE;
 
 typedef struct {
@@ -49,7 +55,7 @@ typedef struct {
 
 typedef struct {
   EFI_ACPI_6_0_IO_REMAPPING_RMR_NODE        RmrNodeHeadr;
-  EFI_ACPI_6_0_IO_REMAPPING_ID_TABLE        RmrIdMap[10];
+  EFI_ACPI_6_0_IO_REMAPPING_ID_TABLE        RmrIdMap[1];
   EFI_ACPI_6_0_IO_REMAPPING_MEM_RANGE_DESC  RmrDescArray[1];
 } SKY1_EFI_ACPI_6_0_IO_REMAPPING_PCIE_RMR_NODE;
 
@@ -104,7 +110,7 @@ typedef struct {
  #if RMR_GOP_ENABLE
   SKY1_EFI_ACPI_6_0_IO_REMAPPING_RMR_NODE     RmrNode;
  #endif
- #if PCIE_SMMU_ENABLE
+ #if PCIE_SMMU_ENABLE && PCIE_X8_SMMU_BYPASS
   SKY1_EFI_ACPI_6_0_IO_REMAPPING_PCIE_RMR_NODE  PcieRmrNode;
  #endif
 } ARM_EFI_ACPI_6_0_IO_REMAPPING_TABLE;
@@ -237,7 +243,7 @@ ARM_EFI_ACPI_6_0_IO_REMAPPING_TABLE  Iort =
         sizeof (ARM_EFI_ACPI_6_0_IO_REMAPPING_RC_NODE),            // Length
         0,                                                         // Revision
         0,                                                         // Identifier
-        1,                                                         // NumIdMappings
+        PCIE_RC_ID_MAPPINGS,                                       // NumIdMappings
         OFFSET_OF (ARM_EFI_ACPI_6_0_IO_REMAPPING_RC_NODE, RcIdMap) // IdReference
       },
       EFI_ACPI_IORT_MEM_ACCESS_PROP_CCA, // CacheCoherent
@@ -248,13 +254,32 @@ ARM_EFI_ACPI_6_0_IO_REMAPPING_TABLE  Iort =
       EFI_ACPI_IORT_ROOT_COMPLEX_ATS_SUPPORTED, // AtsAttribute
       0x0,                                      // PciSegmentNumber
     },
-    // EFI_ACPI_6_0_IO_REMAPPING_ID_TABLE
+    // EFI_ACPI_6_0_IO_REMAPPING_ID_TABLE (NumIds = number of IDs - 1)
     {
-      0x0000,                                                        // InputBase
-      0xffff,                                                        // NumIds
-      0x0000,                                                        // OutputBase
-      OFFSET_OF (ARM_EFI_ACPI_6_0_IO_REMAPPING_TABLE, PcieSmmuNode), // OutputReference
-      0,                                                             // Flags
+ #if PCIE_X8_SMMU_BYPASS
+      {
+        0x0000,                                                        // InputBase: x1_0, x1_1, x2, x4 (buses 00-BF)
+        0xbfff,                                                        // NumIds
+        0x0000,                                                        // OutputBase
+        OFFSET_OF (ARM_EFI_ACPI_6_0_IO_REMAPPING_TABLE, PcieSmmuNode), // OutputReference -> SMMU
+        0,                                                             // Flags
+      },
+      {
+        0xc000,                                                        // InputBase: x8 slot (buses C0-FF)
+        0x3fff,                                                        // NumIds
+        0xc000,                                                        // OutputBase (ITS DeviceID = RID)
+        OFFSET_OF (ARM_EFI_ACPI_6_0_IO_REMAPPING_TABLE, ItsNode),      // OutputReference -> ITS, no SMMU
+        0,                                                             // Flags
+      },
+ #else
+      {
+        0x0000,                                                        // InputBase
+        0xffff,                                                        // NumIds
+        0x0000,                                                        // OutputBase
+        OFFSET_OF (ARM_EFI_ACPI_6_0_IO_REMAPPING_TABLE, PcieSmmuNode), // OutputReference
+        0,                                                             // Flags
+      },
+ #endif
     }
   },
  #endif
@@ -501,9 +526,11 @@ ARM_EFI_ACPI_6_0_IO_REMAPPING_TABLE  Iort =
     },
   },
  #endif
- #if PCIE_SMMU_ENABLE
-  // PCIe RMR node — pre-install bypass STEs for PCIe root port SIDs
-  // to prevent F_TRANSLATION faults during early boot before IOMMU domains attach
+ #if PCIE_SMMU_ENABLE && PCIE_X8_SMMU_BYPASS
+  // PCIe RMR node for the x8 slot: Linux installs bypass STEs for these SIDs
+  // when the shared PCIe SMMU starts.  The root-complex node sends the same
+  // IDs straight to the ITS, so no IOMMU domain ever replaces those STEs and
+  // the x8 slot keeps untranslated DMA (see PCIE_X8_SMMU_BYPASS).
   {
     {
       // EFI_ACPI_6_0_IO_REMAPPING_NODE
@@ -512,7 +539,7 @@ ARM_EFI_ACPI_6_0_IO_REMAPPING_TABLE  Iort =
         sizeof (SKY1_EFI_ACPI_6_0_IO_REMAPPING_PCIE_RMR_NODE),      // Length
         3,                                                          // Revision
         0,                                                          // Identifier
-        10,                                                         // NumIdMapping
+        1,                                                          // NumIdMapping
         OFFSET_OF (SKY1_EFI_ACPI_6_0_IO_REMAPPING_PCIE_RMR_NODE, RmrIdMap), // IdReference
       },
       0x01, // Flags: ACPI_IORT_RMR_REMAP_PERMITTED
@@ -520,17 +547,14 @@ ARM_EFI_ACPI_6_0_IO_REMAPPING_TABLE  Iort =
       OFFSET_OF (SKY1_EFI_ACPI_6_0_IO_REMAPPING_PCIE_RMR_NODE, RmrDescArray), // MemoryRangeDesc
     },
     {
-      // PCIe root port and device SIDs (from TRM Chapter 7)
-      SKY1_ID_MAPPING_SINGLE (0x0000, PcieSmmuNode),  // X1_0 root
-      SKY1_ID_MAPPING_SINGLE (0x0100, PcieSmmuNode),  // X1_0 dev
-      SKY1_ID_MAPPING_SINGLE (0x3000, PcieSmmuNode),  // X1_1 root
-      SKY1_ID_MAPPING_SINGLE (0x3100, PcieSmmuNode),  // X1_1 dev
-      SKY1_ID_MAPPING_SINGLE (0x6000, PcieSmmuNode),  // X2 root
-      SKY1_ID_MAPPING_SINGLE (0x6100, PcieSmmuNode),  // X2 dev
-      SKY1_ID_MAPPING_SINGLE (0x9000, PcieSmmuNode),  // X4 root
-      SKY1_ID_MAPPING_SINGLE (0x9100, PcieSmmuNode),  // X4 dev
-      SKY1_ID_MAPPING_SINGLE (0xC000, PcieSmmuNode),  // X8 root
-      SKY1_ID_MAPPING_SINGLE (0xC100, PcieSmmuNode),  // X8 dev (GPU)
+      // x8 slot SIDs 0xC000-0xFFFF (buses C0-FF), one range
+      {
+        0xc000,                                                        // InputBase
+        0x3fff,                                                        // NumIds (16384 SIDs)
+        0xc000,                                                        // OutputBase
+        OFFSET_OF (ARM_EFI_ACPI_6_0_IO_REMAPPING_TABLE, PcieSmmuNode), // OutputReference
+        0,                                                             // Flags: range
+      },
     },
     {
       {

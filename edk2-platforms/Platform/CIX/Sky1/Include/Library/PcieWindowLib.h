@@ -69,4 +69,21 @@ PcieGetMem64Windows (
   OUT PCIE_MEM64_WINDOW  *Windows
   );
 
+/**
+  Make the x8 controller's hardware outbound 64-bit window match Windows[0].
+
+  The closed PcieInitDxe programs every port's 64-bit outbound window at a
+  fixed 16 GB, so a larger window given to the OS through ACPI/DT is not
+  actually forwarded beyond the first 16 GB.  Called after PcieInitDxe; only
+  ever widens the x8 slot's region, and only to a power-of-two size aligned to
+  its base (32 GB works; 64/128 GB would overlap the x2/x4 windows and are
+  refused).
+
+**/
+VOID
+EFIAPI
+PcieProgramMem64Windows (
+  IN CONST PCIE_MEM64_WINDOW  *Windows
+  );
+
 #endif

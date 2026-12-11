@@ -55,6 +55,8 @@ SPDX-License-Identifier: BSD-2-Clause-Patent
 #string STR_M2_SSD_PROMPT_HELP                           #language en-US "Enable/Disable M.2 SSD through GPIO control."
 #string STR_ONBOARD_LAN_PROMPT                           #language en-US "On-Board Lan Power"
 #string STR_ONBOARD_LAN_PROMPT_HELP                      #language en-US "Enable/Disable On-Board Lan through GPIO control."
+#string STR_WAKE_ON_LAN_PROMPT                           #language en-US "Wake on LAN"
+#string STR_WAKE_ON_LAN_PROMPT_HELP                      #language en-US "Keep the on-board LAN powered after shutdown and power on when it signals wake (magic packet). The OS driver must arm WoL. Radxa Orion O6 only."
 #string STR_ISP_CAMERA0_PROMPT                           #language en-US "ISP camera0"
 #string STR_ISP_CAMERA0_PROMPT_HELP                      #language en-US "Enable/Disable ISP camera0 through GPIO control."
 #string STR_ISP_CAMERA1_PROMPT                           #language en-US "ISP camera1"

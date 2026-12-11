@@ -11,7 +11,7 @@
  * SoC voltage offset applied on top of the fixed 750 mV rail.
  * Range: -500 to +500 mV. Higher values help stability when overclocking.
  */
-#define SOC_DELTA_MV  0
+#define SOC_DELTA_MV  100   /* matches the setup default (PmSocVoltageOffset +100) */
 
 /* Per-domain voltage offsets (applied to OPP table voltages) */
 #define CPU_LIT_DELTA_MV  0
@@ -30,14 +30,14 @@ static domain_opp_config_t dxs_gc = {
     .size = 8,
     .sustained_idx = 0,
     .opp_table = {
-        { .level = 250UL, .frequency = 250000, .voltage = 800 }, /* safe sustained (hidden) */
-        { .level = 250UL, .frequency = 250000, .voltage = 800 },
-        { .level = 350UL, .frequency = 350000, .voltage = 800 },
-        { .level = 600UL, .frequency = 600000, .voltage = 800 },
-        { .level = 800UL, .frequency = 800000, .voltage = 800 },
-        { .level = 1000UL,                     .voltage = 800 },
-        { .level = 1100UL,                     .voltage = 800 },
-        { .level = 1100UL,                     .voltage = 800 },
+        { .level = 250UL, .frequency = 250000, .voltage = 900 },   /* safe sustained (hidden) = entry 1; not patchable from setup */
+        { .level = 250UL, .frequency = 250000, .voltage = 900 },
+        { .level = 350UL, .frequency = 350000, .voltage = 900 },
+        { .level = 600UL, .frequency = 600000, .voltage = 900 },
+        { .level = 800UL, .frequency = 800000, .voltage = 900 },
+        { .level = 1000UL, .voltage = 900 },
+        { .level = 1100UL, .voltage = 900 },
+        { .level = 1100UL, .voltage = 900 },
     },
 };
 
@@ -45,28 +45,27 @@ static domain_opp_config_t dxs_gt = {
     .size = 7,
     .sustained_idx = 0,
     .opp_table = {
-        { .level = 250UL, .frequency = 250000, .voltage = 800 }, /* safe sustained (hidden) */
-        { .level = 250UL, .frequency = 250000, .voltage = 800 },
-        { .level = 350UL, .frequency = 350000, .voltage = 800 },
-        { .level = 600UL, .frequency = 600000, .voltage = 800 },
-        { .level = 800UL, .frequency = 800000, .voltage = 800 },
-        { .level = 1000UL,                     .voltage = 800 },
-        { .level = 1000UL,                     .voltage = 800 },
+        { .level = 250UL, .frequency = 250000, .voltage = 900 },   /* safe sustained (hidden) = entry 1; not patchable from setup */
+        { .level = 250UL, .frequency = 250000, .voltage = 900 },
+        { .level = 350UL, .frequency = 350000, .voltage = 900 },
+        { .level = 600UL, .frequency = 600000, .voltage = 900 },
+        { .level = 800UL, .frequency = 800000, .voltage = 900 },
+        { .level = 1000UL, .voltage = 900 },
+        { .level = 1100UL, .voltage = 900 },
     },
 };
 
+/* A520 (LITTLE): 6 entries, the count BL1 registers for this domain. */
 static domain_opp_config_t dxs_lit = {
-    .size = 8,
+    .size = 6,
     .sustained_idx = 0,
     .opp_table = {
-        { .level =  800UL, .voltage = 790 },   /* safe sustained (hidden) */
-        { .level =  800UL, .voltage = 790 },
-        { .level = 1000UL, .voltage = 790 },
-        { .level = 1200UL, .voltage = 800 },
-        { .level = 1400UL, .voltage = 810 },
-        { .level = 1600UL, .voltage = 820 },
-        { .level = 1800UL, .voltage = 850 },
-        { .level = 2200UL, .voltage = 930 },
+        { .level =  800UL, .voltage = 880 },   /* safe sustained (hidden) = entry 1; not patchable from setup */
+        { .level =  800UL, .voltage = 880 },
+        { .level = 1000UL, .voltage = 910 },
+        { .level = 1200UL, .voltage = 940 },
+        { .level = 1400UL, .voltage = 970 },
+        { .level = 1700UL, .voltage = 1000 },
     },
 };
 
@@ -74,14 +73,14 @@ static domain_opp_config_t dxs_gb0 = {
     .size = 8,
     .sustained_idx = 0,
     .opp_table = {
-        { .level =  800UL, .voltage = 790 },   /* safe sustained (hidden) */
-        { .level =  800UL, .voltage = 790 },
-        { .level = 1200UL, .voltage = 800 },
-        { .level = 1500UL, .voltage = 810 },
-        { .level = 1800UL, .voltage = 820 },
-        { .level = 2200UL, .voltage = 830 },
-        { .level = 2400UL, .voltage = 860 },
-        { .level = 2600UL, .voltage = 930 },
+        { .level =  800UL, .voltage = 880 },   /* safe sustained (hidden) = entry 1; not patchable from setup */
+        { .level =  800UL, .voltage = 880 },
+        { .level = 1200UL, .voltage = 900 },
+        { .level = 1500UL, .voltage = 920 },
+        { .level = 1800UL, .voltage = 940 },
+        { .level = 2200UL, .voltage = 960 },
+        { .level = 2400UL, .voltage = 980 },
+        { .level = 2600UL, .voltage = 1000 },
     },
 };
 
@@ -89,14 +88,14 @@ static domain_opp_config_t dxs_gb1 = {
     .size = 8,
     .sustained_idx = 0,
     .opp_table = {
-        { .level =  800UL, .voltage = 790 },   /* safe sustained (hidden) */
-        { .level =  800UL, .voltage = 790 },
-        { .level = 1200UL, .voltage = 800 },
-        { .level = 1500UL, .voltage = 810 },
-        { .level = 1800UL, .voltage = 820 },
-        { .level = 2200UL, .voltage = 830 },
-        { .level = 2400UL, .voltage = 860 },
-        { .level = 2600UL, .voltage = 930 },
+        { .level =  800UL, .voltage = 880 },   /* safe sustained (hidden) = entry 1; not patchable from setup */
+        { .level =  800UL, .voltage = 880 },
+        { .level = 1200UL, .voltage = 900 },
+        { .level = 1500UL, .voltage = 920 },
+        { .level = 1800UL, .voltage = 940 },
+        { .level = 2200UL, .voltage = 960 },
+        { .level = 2400UL, .voltage = 980 },
+        { .level = 2600UL, .voltage = 1000 },
     },
 };
 
@@ -104,14 +103,14 @@ static domain_opp_config_t dxs_gm0 = {
     .size = 8,
     .sustained_idx = 0,
     .opp_table = {
-        { .level =  800UL, .voltage = 790 },   /* safe sustained (hidden) */
-        { .level =  800UL, .voltage = 790 },
-        { .level = 1200UL, .voltage = 800 },
-        { .level = 1500UL, .voltage = 810 },
-        { .level = 1800UL, .voltage = 820 },
-        { .level = 2000UL, .voltage = 820 },
-        { .level = 2200UL, .voltage = 860 },
-        { .level = 2400UL, .voltage = 930 },
+        { .level =  800UL, .voltage = 880 },   /* safe sustained (hidden) = entry 1; not patchable from setup */
+        { .level =  800UL, .voltage = 880 },
+        { .level = 1200UL, .voltage = 900 },
+        { .level = 1500UL, .voltage = 920 },
+        { .level = 1800UL, .voltage = 940 },
+        { .level = 2000UL, .voltage = 960 },
+        { .level = 2200UL, .voltage = 980 },
+        { .level = 2400UL, .voltage = 1000 },
     },
 };
 
@@ -119,14 +118,14 @@ static domain_opp_config_t dxs_gm1 = {
     .size = 8,
     .sustained_idx = 0,
     .opp_table = {
-        { .level =  800UL, .voltage = 790 },   /* safe sustained (hidden) */
-        { .level =  800UL, .voltage = 790 },
-        { .level = 1200UL, .voltage = 800 },
-        { .level = 1500UL, .voltage = 810 },
-        { .level = 1800UL, .voltage = 820 },
-        { .level = 2000UL, .voltage = 820 },
-        { .level = 2200UL, .voltage = 860 },
-        { .level = 2400UL, .voltage = 930 },
+        { .level =  800UL, .voltage = 880 },   /* safe sustained (hidden) = entry 1; not patchable from setup */
+        { .level =  800UL, .voltage = 880 },
+        { .level = 1200UL, .voltage = 900 },
+        { .level = 1500UL, .voltage = 920 },
+        { .level = 1800UL, .voltage = 940 },
+        { .level = 2000UL, .voltage = 960 },
+        { .level = 2200UL, .voltage = 980 },
+        { .level = 2400UL, .voltage = 1000 },
     },
 };
 
@@ -134,9 +133,9 @@ static domain_opp_config_t dxs_dsu = {
     .size = 3,
     .sustained_idx = 0,
     .opp_table = {
-        { .level =  400UL, .voltage = 790 },   /* safe sustained (hidden) */
-        { .level =  400UL, .voltage = 790 },
-        { .level = 1300UL, .voltage = 790 },
+        { .level = 400UL,  .voltage = 880 },   /* safe sustained (hidden) = entry 1; not patchable from setup */
+        { .level = 1200UL, .voltage = 950 },
+        { .level = 1300UL, .voltage = 1000 },
     },
 };
 
@@ -144,7 +143,7 @@ static domain_opp_config_t dxs_npu = {
     .size = 5,
     .sustained_idx = 0,
     .opp_table = {
-        { .level =  400UL },   /* safe sustained (hidden) */
+        { .level =  300UL },   /* safe sustained (hidden) = entry 1; not patchable from setup */
         { .level =  400UL },
         { .level =  600UL },
         { .level =  800UL },
@@ -156,10 +155,10 @@ static domain_opp_config_t dxs_vpu = {
     .size = 7,
     .sustained_idx = 0,
     .opp_table = {
-        { .level =  150UL },   /* safe sustained (hidden) */
+        { .level =  150UL },   /* safe sustained (hidden) = entry 1; not patchable from setup */
         { .level =  150UL },
         { .level =  300UL },
-        { .level =  450UL },
+        { .level =  480UL },
         { .level =  600UL },
         { .level =  800UL },
         { .level = 1200UL },
@@ -178,10 +177,10 @@ static domain_opp_config_t dxs_mm = {
     .size = 4,
     .sustained_idx = 0,
     .opp_table = {
-        { .level =  350UL },   /* safe sustained (hidden) */
-        { .level =  350UL },
+        { .level =  300UL },   /* safe sustained (hidden) = entry 1; not patchable from setup */
+        { .level =  300UL },
         { .level =  600UL },
-        { .level =  750UL },
+        { .level =  700UL },
     },
 };
 
