@@ -122,7 +122,7 @@ The Power Management menu in BIOS settings lets you tune frequency and voltage f
 |--------|---------|--------------------|-----------------|-------|
 | GPU Core | 7 | 250–1100 | 900 mV | Configurable |
 | GPU Top | 6 | 250–1100 | 900 mV | Configurable |
-| CPU Little | 7 | 800–2200 | 880–1000 mV | Configurable |
+| CPU Little | 7 | 800–1700 | 880–1000 mV | Configurable |
 | CPU Big G0 | 7 | 800–2600 | 880–1000 mV | Configurable |
 | CPU Big G1 | 7 | 800–2600 | 880–1000 mV | Configurable |
 | CPU Mid G0 | 7 | 800–2400 | 880–1000 mV | Configurable |
